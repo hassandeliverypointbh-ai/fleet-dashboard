@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delivery Point — Fleet & Compliance</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  /* Delivery Point brand colors */
+  --dp-navy:#1E2D6B;--dp-cyan:#00AEEF;--dp-lime:#A8D400;
+  --bg:#F4F6FB;--sf:#fff;--sf2:#EFF1F8;--sf3:#E3E7F2;
+  --bd:#DDE2EF;--bd2:#C8CEDF;
+  --tx:#1E2D6B;--tx2:#4A5680;--tx3:#8A93B0;
+  --red:#D93025;--rbg:#FEF2F1;--rb:#FCCAC7;
+  --ora:#C05621;--obg:#FFF5ED;--ob:#FDDCBA;
+  --yc:#C89000;--ybg:#FFFBEB;--yb:#FDE68A;
+  --grn:#1A7F4B;--gbg:#F0FDF4;--gb:#A7F3D0;
+  --acc:#E85D04;--acbg:#FFF0E5;--acb:#FFD0A8;
+  --blk:#4B0082;--blkbg:#F3EEFF;--blkb:#C4A0FF;
+  --sh:0 1px 3px rgba(30,45,107,.08),0 1px 2px rgba(30,45,107,.05);
+  --shm:0 4px 16px rgba(30,45,107,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--tx);font-family:'Sora',sans-serif;min-height:100vh;}
+
+/* ─── HEADER ─── */
+.hdr{background:var(--dp-navy);padding:0 2rem;display:flex;align-items:stretch;justify-content:space-between;box-shadow:0 2px 12px rgba(30,45,107,.25);position:sticky;top:0;z-index:50;flex-wrap:wrap;}
+.hl{display:flex;align-items:center;}
+.brand{display:flex;align-items:center;gap:14px;padding:0.9rem 1.5rem 0.9rem 0;border-right:1px solid rgba(255,255,255,.15);}
+.dp-logo{display:flex;align-items:center;gap:0;flex-shrink:0;}
+/* SVG DP logo mark */
+.dp-logo svg{width:36px;height:28px;}
+.brand-text{display:flex;flex-direction:column;line-height:1.15;}
+.brand-name{font-size:15px;font-weight:700;color:#fff;letter-spacing:.2px;}
+.brand-sub{font-size:10px;color:rgba(255,255,255,.6);letter-spacing:.5px;text-transform:uppercase;}
+.tabs{display:flex;align-items:stretch;padding:0 0.75rem;}
+.tbtn{padding:0 1.2rem;font-size:13px;font-weight:500;color:rgba(255,255,255,.65);cursor:pointer;background:none;border:none;font-family:'Sora',sans-serif;border-bottom:2px solid transparent;transition:all .15s;display:flex;align-items:center;gap:7px;height:100%;}
+.tbtn:hover{color:#fff;}
+.tbtn.active{color:#fff;border-bottom-color:var(--dp-lime);}
+.tc{font-size:10px;padding:1px 6px;border-radius:10px;font-family:'DM Mono',monospace;background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);}
+.tbtn.active .tc{background:var(--dp-lime);color:var(--dp-navy);}
+.hr{display:flex;align-items:center;gap:10px;padding:1rem 0;flex-wrap:wrap;}
+.tday{font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.6);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);padding:5px 11px;border-radius:8px;}
+.rbtn{font-size:12px;padding:6px 13px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:rgba(255,255,255,.85);cursor:pointer;font-family:'Sora',sans-serif;display:flex;align-items:center;gap:5px;}
+.rbtn:hover{background:rgba(255,255,255,.2);}
+.spin{animation:spin 1s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.sb{display:flex;align-items:center;gap:6px;font-size:11px;color:rgba(255,255,255,.6);}
+.sd{width:6px;height:6px;border-radius:50%;background:#A8D400;flex-shrink:0;}
+.sd.loading{background:#F59E0B;animation:pulse 1s ease-in-out infinite;}
+.sd.error{background:#FF6B6B;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ─── LAYOUT ─── */
+.main{padding:1.5rem 2rem;display:flex;flex-direction:column;gap:1.25rem;}
+.tab-panel{display:none;}
+.tab-panel.active{display:flex;flex-direction:column;gap:1.25rem;}
+
+/* ─── CONFIG ─── */
+.cfg{background:var(--sf);border:2px dashed var(--dp-cyan);border-radius:12px;padding:14px 18px;font-size:13px;}
+.cfg.hidden{display:none;}
+.cfg-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.cfg-in{flex:1;min-width:260px;font-size:12px;padding:8px 12px;border-radius:8px;border:1px solid var(--bd2);background:var(--sf2);color:var(--tx);font-family:'DM Mono',monospace;outline:none;}
+.cfg-in:focus{border-color:var(--dp-cyan);}
+.cfg-btn{font-size:12px;padding:8px 16px;border-radius:8px;background:var(--dp-navy);color:white;border:none;cursor:pointer;font-family:'Sora',sans-serif;font-weight:500;}
+.guide{display:none;margin-top:12px;font-size:12px;color:var(--tx2);line-height:1.9;background:var(--sf2);border-radius:8px;padding:12px;border:1px solid var(--bd);}
+
+/* ─── MONTH BAR ─── */
+.mbar{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:1rem 1.5rem;box-shadow:var(--sh);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.mbar label{font-size:12px;font-weight:600;color:var(--tx2);white-space:nowrap;}
+.mbtns{display:flex;gap:6px;flex-wrap:wrap;}
+.mbtn{font-size:12px;padding:5px 14px;border-radius:20px;border:1px solid var(--bd2);background:var(--sf2);color:var(--tx2);cursor:pointer;font-family:'Sora',sans-serif;transition:all .15s;font-weight:500;}
+.mbtn:hover{background:var(--sf3);}
+.mbtn.active{background:var(--dp-navy);color:white;border-color:var(--dp-navy);}
+
+/* ─── FLEET SUMMARY ─── */
+.fleet-top{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.fcard{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:1.1rem 1.3rem;box-shadow:var(--sh);cursor:pointer;transition:all .18s;position:relative;overflow:hidden;}
+.fcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--fc,var(--dp-cyan));}
+.fcard:hover{box-shadow:var(--shm);transform:translateY(-1px);}
+.fcard.active{border-color:var(--fc,var(--dp-cyan));box-shadow:0 0 0 3px color-mix(in srgb,var(--fc,var(--dp-cyan)) 20%,transparent);}
+.fcard.c-work{--fc:var(--grn);}
+.fcard.c-vac{--fc:var(--yc);}
+.fcard.c-acc{--fc:var(--acc);}
+.fcard.c-res{--fc:var(--red);}
+.fcard.c-blk{--fc:var(--blk);}
+.fcard.c-oth{--fc:var(--tx3);}
+.fc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.fc-ico{font-size:18px;}
+.fc-pct{font-size:11px;font-family:'DM Mono',monospace;padding:2px 7px;border-radius:6px;background:var(--sf2);color:var(--tx2);}
+.fc-num{font-size:32px;font-weight:700;letter-spacing:-2px;line-height:1;color:var(--fc,var(--dp-navy));}
+.fc-lbl{font-size:11px;color:var(--tx2);margin-top:4px;}
+
+/* ─── VEHICLE CARDS ─── */
+.veh-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.vcard{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:1rem 1.3rem;box-shadow:var(--sh);}
+.vc-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.vc-ico{font-size:20px;}
+.vc-lbl{font-size:11px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.5px;}
+.vc-num{font-size:28px;font-weight:700;letter-spacing:-1px;color:var(--dp-navy);}
+.vc-sub{font-size:11px;color:var(--tx3);margin-top:2px;}
+
+/* ─── CHARTS ─── */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.cpnl{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:1.2rem 1.4rem;box-shadow:var(--sh);}
+.ptit{font-size:11px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.9rem;}
+.ch{position:relative;height:210px;}
+
+/* ─── FLEET TABLE ─── */
+.panel{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden;box-shadow:var(--sh);}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--bd);flex-wrap:wrap;gap:8px;background:var(--sf);}
+.ptitle2{font-size:13px;font-weight:600;}
+.bdg{font-size:11px;font-family:'DM Mono',monospace;padding:3px 9px;border-radius:8px;font-weight:500;}
+/* Collapsible */
+.coll-btn{font-size:18px;cursor:pointer;color:var(--tx3);background:none;border:none;line-height:1;padding:2px 6px;border-radius:6px;transition:all .15s;}
+.coll-btn:hover{background:var(--sf2);color:var(--tx);}
+.coll-body{transition:all .3s ease;}
+.coll-body.collapsed{display:none;}
+
+table{width:100%;border-collapse:collapse;}
+thead th{padding:8px 13px;font-size:11px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.4px;text-align:left;background:var(--sf2);border-bottom:1px solid var(--bd);white-space:nowrap;user-select:none;}
+th.srt{cursor:pointer;}
+th.srt:hover{color:var(--tx);}
+.si2{font-size:9px;margin-left:3px;opacity:.5;}
+th.asc .si2::after{content:'▲';opacity:1;}
+th.dsc .si2::after{content:'▼';opacity:1;}
+th:not(.asc):not(.dsc) .si2::after{content:'⇅';}
+tbody td{padding:9px 13px;font-size:13px;border-bottom:1px solid var(--bd);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:var(--sf2);}
+.mono{font-family:'DM Mono',monospace;}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:7px;font-weight:500;white-space:nowrap;}
+.p-ex{background:var(--rbg);color:var(--red);border:1px solid var(--rb);}
+.p-1m{background:#FFF1F0;color:#C0392B;border:1px solid #FCCAC7;}
+.p-3m{background:var(--obg);color:var(--ora);border:1px solid var(--ob);}
+.p-6m{background:var(--ybg);color:var(--yc);border:1px solid var(--yb);}
+.p-ok{background:var(--gbg);color:var(--grn);border:1px solid var(--gb);}
+.p-mis{background:var(--rbg);color:var(--red);border:1px solid var(--rb);}
+.p-inc{background:var(--ybg);color:var(--yc);border:1px solid var(--yb);}
+.p-wk{background:var(--gbg);color:var(--grn);border:1px solid var(--gb);}
+.p-vc{background:var(--ybg);color:var(--yc);border:1px solid var(--yb);}
+.p-acc{background:var(--acbg);color:var(--acc);border:1px solid var(--acb);}
+.p-res{background:var(--rbg);color:var(--red);border:1px solid var(--rb);}
+.p-blk{background:var(--blkbg);color:var(--blk);border:1px solid var(--blkb);}
+.dot{width:5px;height:5px;border-radius:50%;display:inline-block;}
+.er td{text-align:center;padding:2rem;color:var(--tx3);font-size:13px;}
+.btn-a{font-size:11px;padding:3px 9px;background:var(--ybg);color:var(--yc);border:1px solid var(--yb);border-radius:6px;cursor:pointer;font-family:'Sora',sans-serif;}
+.btn-e{font-size:11px;padding:3px 9px;background:var(--sf2);color:var(--dp-navy);border:1px solid var(--bd2);border-radius:6px;cursor:pointer;font-family:'Sora',sans-serif;}
+.btn-e:hover{background:var(--sf3);}
+.drv{font-size:11px;padding:3px 9px;background:var(--gbg);color:var(--grn);border:1px solid var(--gb);border-radius:6px;text-decoration:none;display:inline-block;}
+
+/* ─── COMPLIANCE CARDS ─── */
+.comp-cards-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:1.1rem 1.3rem;cursor:pointer;box-shadow:var(--sh);transition:all .18s;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--cc,var(--dp-cyan));}
+.card:hover{box-shadow:var(--shm);transform:translateY(-1px);}
+.card.active{border-color:var(--cc);box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 18%,transparent);}
+.card.c-red{--cc:var(--red);}
+.card.c-ora{--cc:var(--ora);}
+.card.c-yel{--cc:var(--yc);}
+.card.c-blu{--cc:var(--dp-cyan);}
+.card.c-mis{--cc:var(--red);}
+.card.c-inc{--cc:var(--yc);}
+.ctop{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.cico{font-size:18px;}
+.ctag{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;padding:2px 7px;border-radius:5px;}
+.c-red .ctag{background:var(--rbg);color:var(--red);border:1px solid var(--rb);}
+.c-ora .ctag{background:var(--obg);color:var(--ora);border:1px solid var(--ob);}
+.c-yel .ctag{background:var(--ybg);color:var(--yc);border:1px solid var(--yb);}
+.c-blu .ctag{background:#E0F7FF;color:#007BB5;border:1px solid #A0DCF5;}
+.c-mis .ctag{background:var(--rbg);color:var(--red);border:1px solid var(--rb);}
+.c-inc .ctag{background:var(--ybg);color:var(--yc);border:1px solid var(--yb);}
+.cnum{font-size:32px;font-weight:700;letter-spacing:-2px;line-height:1;color:var(--cc,var(--dp-navy));}
+.clbl{font-size:11px;color:var(--tx2);margin-top:4px;}
+
+/* ─── CHARTS COMP ─── */
+.charts2{display:grid;grid-template-columns:260px 1fr;gap:12px;}
+.lgnd{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
+.li{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);}
+.ld{width:8px;height:8px;border-radius:3px;flex-shrink:0;}
+.lv{margin-left:auto;font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:var(--tx);}
+
+/* ─── SEARCH ─── */
+.srch{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:1.2rem 1.4rem;box-shadow:var(--sh);}
+.srow{display:flex;gap:8px;}
+.sin{flex:1;background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:9px 15px;font-size:13px;color:var(--tx);font-family:'Sora',sans-serif;outline:none;transition:all .18s;}
+.sin:focus{border-color:var(--dp-cyan);background:white;}
+.sin::placeholder{color:var(--tx3);}
+.clr{background:var(--sf2);border:1px solid var(--bd);color:var(--tx2);border-radius:10px;padding:9px 14px;font-size:13px;cursor:pointer;}
+.rc{margin-top:12px;border:1px solid var(--bd2);border-radius:12px;overflow:hidden;animation:fi .2s ease;}
+.rh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--sf2);border-bottom:1px solid var(--bd);flex-wrap:wrap;gap:8px;}
+.ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--dp-navy),var(--dp-cyan));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;flex-shrink:0;}
+.rn{font-size:14px;font-weight:600;}
+.ri{font-family:'DM Mono',monospace;font-size:11px;color:var(--tx3);margin-top:2px;}
+.dg{display:grid;grid-template-columns:repeat(4,1fr);}
+.di{padding:12px 16px;border-right:1px solid var(--bd);}
+.di:last-child{border-right:none;}
+.dl{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+.dv{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;margin-bottom:4px;}
+.dd{font-size:11px;color:var(--tx3);margin-top:3px;font-family:'DM Mono',monospace;}
+.eb{font-size:10px;margin-top:5px;color:var(--dp-cyan);cursor:pointer;background:none;border:none;font-family:'Sora',sans-serif;padding:0;}
+.nf{padding:12px;font-size:13px;color:var(--tx3);}
+.fltr{display:flex;gap:6px;flex-wrap:wrap;}
+.fb{font-size:11px;padding:4px 11px;border-radius:20px;border:1px solid var(--bd2);background:var(--sf2);color:var(--tx2);cursor:pointer;font-family:'Sora',sans-serif;white-space:nowrap;transition:all .15s;}
+.fb:hover{background:var(--sf3);}
+.fb.active{background:var(--dp-navy);color:white;border-color:var(--dp-navy);}
+
+/* ─── SECTION DIVIDER ─── */
+.sec-div{display:flex;align-items:center;gap:10px;}
+.sec-line{flex:1;height:1px;background:var(--bd);}
+.sec-lbl{font-size:11px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;white-space:nowrap;}
+
+/* ─── MODAL ─── */
+.ov{display:none;position:fixed;inset:0;background:rgba(30,45,107,.35);z-index:100;align-items:center;justify-content:center;}
+.ov.open{display:flex;}
+.mo{background:white;border-radius:16px;padding:1.75rem;width:500px;max-width:95vw;box-shadow:0 20px 60px rgba(30,45,107,.25);animation:fi .2s ease;max-height:90vh;overflow-y:auto;}
+.mt{font-size:15px;font-weight:600;margin-bottom:4px;color:var(--dp-navy);}
+.ms{font-size:12px;color:var(--tx2);margin-bottom:1.25rem;}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem;}
+.mac{display:flex;gap:8px;justify-content:flex-end;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg label{font-size:11px;color:var(--tx2);font-weight:500;}
+.fg input{background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--tx);font-family:'Sora',sans-serif;outline:none;}
+.fg input:focus{border-color:var(--dp-cyan);background:white;}
+.btp{background:var(--dp-navy);color:white;border:none;border-radius:8px;padding:9px 20px;font-size:13px;cursor:pointer;font-family:'Sora',sans-serif;font-weight:500;}
+.bts{background:var(--sf2);color:var(--tx2);border:1px solid var(--bd);border-radius:8px;padding:9px 16px;font-size:13px;cursor:pointer;}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--dp-navy);color:white;padding:11px 18px;border-radius:10px;font-size:13px;box-shadow:var(--shm);opacity:0;transform:translateY(8px);transition:all .28s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.ok{background:var(--grn);}
+.toast.err{background:var(--red);}
+
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1100px){.comp-cards-row{grid-template-columns:repeat(3,1fr)}.fleet-top{grid-template-columns:repeat(3,1fr)}.charts2{grid-template-columns:1fr}.chart-row{grid-template-columns:1fr}.veh-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.main{padding:1rem}.hdr{padding:0 1rem}.comp-cards-row{grid-template-columns:repeat(2,1fr)}.fleet-top{grid-template-columns:repeat(2,1fr)}.dg{grid-template-columns:repeat(2,1fr)}.mg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div class="hdr">
+  <div class="hl">
+    <div class="brand">
+      <!-- Delivery Point SVG logo mark -->
+      <div class="dp-logo">
+        <svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Cyan arrow/chevron -->
+          <path d="M0 14 L10 4 L20 14 L10 24 Z" fill="#00AEEF" opacity=".9"/>
+          <!-- Lime green arrow/chevron overlapping -->
+          <path d="M10 14 L20 4 L30 14 L20 24 Z" fill="#A8D400" opacity=".9"/>
+          <!-- White overlap blend -->
+          <path d="M10 14 L20 4 L20 24 Z" fill="white" opacity=".25"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">Delivery Point</div>
+        <div class="brand-sub">Logistic Services</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tbtn active" onclick="switchTab('fleet')" id="tab-fleet">📊 Fleet Dashboard <span class="tc" id="tc-fleet">—</span></button>
+      <button class="tbtn" onclick="switchTab('comp')" id="tab-comp">📋 Document Compliance <span class="tc" id="tc-comp">—</span></button>
+    </nav>
+  </div>
+  <div class="hr">
+    <div class="sb"><div class="sd loading" id="sd"></div><span id="st">Connecting…</span></div>
+    <div class="tday" id="tday"></div>
+    <button class="rbtn" onclick="loadData()"><span id="si3">↻</span> Refresh</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- CONFIG -->
+  <div class="cfg" id="cfgBanner">
+    <div style="display:flex;align-items:flex-start;gap:12px;">
+      <div style="font-size:20px;flex-shrink:0;">🔗</div>
+      <div style="flex:1;">
+        <div style="font-weight:600;color:var(--dp-navy);margin-bottom:4px;">Connect your Google Sheet</div>
+        <div style="font-size:12px;">Paste your Apps Script Web App URL. <a href="#" onclick="toggleGuide();return false;" style="color:var(--dp-cyan);">Setup guide →</a></div>
+        <div class="cfg-row">
+          <input class="cfg-in" id="scriptUrl" placeholder="https://script.google.com/macros/s/YOUR_ID/exec"/>
+          <button class="cfg-btn" onclick="saveUrl()">Connect</button>
+        </div>
+        <div class="guide" id="guide">
+          <b>One-time setup (~5 min):</b><br>
+          1. Open your <b>Compliance Tracker</b> Google Sheet → Extensions → Apps Script<br>
+          2. Delete all → paste <b>google_apps_script.js</b> → Save<br>
+          3. Run → <b>doGet</b> → Authorize when prompted<br>
+          4. Deploy → New Deployment → Web App → Execute as: <b>Me</b> · Access: <b>Anyone</b><br>
+          5. Copy URL → paste above → Connect<br>
+          Fleet month sheets must be named: <code>APRIL_26</code>, <code>MARCH_26</code> etc.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FLEET TAB ═══ -->
+  <div class="tab-panel active" id="panel-fleet">
+
+    <div class="mbar">
+      <label>📅 Month:</label>
+      <div class="mbtns" id="mbtns"><span style="font-size:13px;color:var(--tx3);">Loading…</span></div>
+    </div>
+
+    <!-- Status cards — clickable to filter table -->
+    <div class="fleet-top" id="fleetCards">
+      <div class="fcard c-work" id="fc-wk" onclick="filterFleet('working')"><div class="fc-top"><span class="fc-ico">✅</span><span class="fc-pct" id="fp-wk">0%</span></div><div class="fc-num" id="fn-wk">—</div><div class="fc-lbl">Working</div></div>
+      <div class="fcard c-vac"  id="fc-vc" onclick="filterFleet('vacation')"><div class="fc-top"><span class="fc-ico">🏖️</span><span class="fc-pct" id="fp-vc">0%</span></div><div class="fc-num" id="fn-vc">—</div><div class="fc-lbl">Vacation</div></div>
+      <div class="fcard c-acc"  id="fc-ac" onclick="filterFleet('accident')"><div class="fc-top"><span class="fc-ico">🚨</span><span class="fc-pct" id="fp-ac">0%</span></div><div class="fc-num" id="fn-ac">—</div><div class="fc-lbl">Accident</div></div>
+      <div class="fcard c-res"  id="fc-rs" onclick="filterFleet('resigned')"><div class="fc-top"><span class="fc-ico">🚪</span><span class="fc-pct" id="fp-rs">0%</span></div><div class="fc-num" id="fn-rs">—</div><div class="fc-lbl">Resigned</div></div>
+      <div class="fcard c-blk"  id="fc-bk" onclick="filterFleet('blacklisted')"><div class="fc-top"><span class="fc-ico">⛔</span><span class="fc-pct" id="fp-bk">0%</span></div><div class="fc-num" id="fn-bk">—</div><div class="fc-lbl">Blacklisted</div></div>
+      <div class="fcard c-oth"  id="fc-ot" onclick="filterFleet('other')"><div class="fc-top"><span class="fc-ico">📋</span><span class="fc-pct" id="fp-ot">0%</span></div><div class="fc-num" id="fn-ot">—</div><div class="fc-lbl">Other</div></div>
+    </div>
+
+    <!-- Vehicle breakdown -->
+    <div class="veh-row">
+      <div class="vcard"><div class="vc-top"><span class="vc-ico">🏍️</span><div class="vc-lbl">DP — Motorbikes</div></div><div class="vc-num" id="dp-bike">—</div><div class="vc-sub">DeliveryPoint riders</div></div>
+      <div class="vcard"><div class="vc-top"><span class="vc-ico">🚗</span><div class="vc-lbl">DP — Cars</div></div><div class="vc-num" id="dp-car">—</div><div class="vc-sub">DeliveryPoint riders</div></div>
+      <div class="vcard"><div class="vc-top"><span class="vc-ico">🏍️</span><div class="vc-lbl">Sevens — Motorbikes</div></div><div class="vc-num" id="sv-bike">—</div><div class="vc-sub">Sevens riders</div></div>
+      <div class="vcard"><div class="vc-top"><span class="vc-ico">🚗</span><div class="vc-lbl">Sevens — Cars</div></div><div class="vc-num" id="sv-car">—</div><div class="vc-sub">Sevens riders</div></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-row">
+      <div class="cpnl"><div class="ptit">Status breakdown & % — click to filter table</div><div class="ch"><canvas id="statusChart"></canvas></div></div>
+      <div class="cpnl"><div class="ptit">DP vs Sevens split</div><div class="ch"><canvas id="companyChart"></canvas></div></div>
+    </div>
+
+    <!-- Fleet table -->
+    <div class="panel">
+      <div class="ph">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="ptitle2">Riders — <span id="fleetMonLbl" style="color:var(--dp-cyan)">—</span></span>
+          <span class="bdg" id="fleetBdg" style="background:var(--sf2);color:var(--tx2);">—</span>
+          <span id="fleetFilterLbl" style="font-size:11px;color:var(--tx3);"></span>
+        </div>
+        <button class="coll-btn" onclick="toggleColl('fleetTblBody','fleetColBtn')" id="fleetColBtn" title="Collapse/Expand">−</button>
+      </div>
+      <div id="fleetTblBody">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr>
+              <th class="srt" onclick="sortF('id')">ID <span class="si2"></span></th>
+              <th class="srt" onclick="sortF('name')">Name <span class="si2"></span></th>
+              <th>Company</th><th>Status</th><th>Phone</th><th>Designation</th><th>Vehicle</th>
+            </tr></thead>
+            <tbody id="ftb"><tr class="er"><td colspan="7">Connect your sheet to load</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /fleet -->
+
+  <!-- ═══ COMPLIANCE TAB ═══ -->
+  <div class="tab-panel" id="panel-comp">
+
+    <!-- 6 cards: 4 expiry + 2 missing/incomplete -->
+    <div class="comp-cards-row">
+      <div class="card c-red" id="cc-ex"><div class="ctop"><span class="cico">🔴</span><span class="ctag">Overdue</span></div><div class="cnum" id="cn-ex">—</div><div class="clbl">Expired docs</div></div>
+      <div class="card c-ora" id="cc-1m"><div class="ctop"><span class="cico">🟠</span><span class="ctag">Critical</span></div><div class="cnum" id="cn-1m">—</div><div class="clbl">Expiring &lt; 1 month</div></div>
+      <div class="card c-yel" id="cc-3m"><div class="ctop"><span class="cico">🟡</span><span class="ctag">Urgent</span></div><div class="cnum" id="cn-3m">—</div><div class="clbl">Expiring &lt; 3 months</div></div>
+      <div class="card c-blu" id="cc-6m"><div class="ctop"><span class="cico">🔵</span><span class="ctag">Upcoming</span></div><div class="cnum" id="cn-6m">—</div><div class="clbl">Expiring &lt; 6 months</div></div>
+      <div class="card c-mis" id="cc-mis" onclick="scrollToMissing()"><div class="ctop"><span class="cico">⚠️</span><span class="ctag">Missing</span></div><div class="cnum" id="cn-mis">—</div><div class="clbl">No compliance record</div></div>
+      <div class="card c-inc" id="cc-inc" onclick="scrollToIncomplete()"><div class="ctop"><span class="cico">📄</span><span class="ctag">Incomplete</span></div><div class="cnum" id="cn-inc">—</div><div class="clbl">Dates not added</div></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts2">
+      <div class="cpnl"><div class="ptit">Status overview</div><div style="position:relative;height:150px;"><canvas id="compDonut"></canvas></div><div class="lgnd" id="compLgnd"></div></div>
+      <div class="cpnl"><div class="ptit">By document type — click bar to filter & scroll to table</div><div style="position:relative;height:200px;"><canvas id="docBar"></canvas></div></div>
+    </div>
+
+    <!-- Search -->
+    <div class="srch">
+      <div class="ptit" style="margin-bottom:10px;">Rider lookup — search & edit</div>
+      <div class="srow">
+        <input class="sin" id="cSearch" type="text" placeholder="Type rider name or ID…"/>
+        <button class="clr" onclick="clearCS()">Clear</button>
+      </div>
+      <div id="cResult"></div>
+    </div>
+
+    <!-- Section: Missing -->
+    <div class="sec-div"><div class="sec-line"></div><div class="sec-lbl">⚠️ Missing compliance records</div><div class="sec-line"></div></div>
+    <div class="panel" id="misPnl">
+      <div class="ph">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="ptitle2">Missing — in fleet but no compliance record</span>
+          <span class="bdg" id="misBdg" style="background:var(--rbg);color:var(--red);">0</span>
+        </div>
+        <button class="coll-btn" onclick="toggleColl('misColl','misColBtn')" id="misColBtn">−</button>
+      </div>
+      <div id="misColl">
+        <div style="overflow-x:auto;">
+          <table><thead><tr><th>ID</th><th>Name</th><th>Company</th><th>Status</th><th>Phone</th><th>Last Month</th><th>Action</th></tr></thead>
+          <tbody id="misTb"><tr class="er"><td colspan="7">Loading…</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section: Incomplete -->
+    <div class="sec-div"><div class="sec-line"></div><div class="sec-lbl">📄 Incomplete — dates not yet added</div><div class="sec-line"></div></div>
+    <div class="panel" id="incPnl">
+      <div class="ph">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="ptitle2">Incomplete — compliance record exists but no dates</span>
+          <span class="bdg" id="incBdg" style="background:var(--ybg);color:var(--yc);">0</span>
+        </div>
+        <button class="coll-btn" onclick="toggleColl('incColl','incColBtn')" id="incColBtn">−</button>
+      </div>
+      <div id="incColl">
+        <div style="overflow-x:auto;">
+          <table><thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Work Permit</th><th>Passport</th><th>CPR</th><th>Driving Lic</th><th>Action</th></tr></thead>
+          <tbody id="incTb"><tr class="er"><td colspan="8">Loading…</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section: All records -->
+    <div class="sec-div"><div class="sec-line"></div><div class="sec-lbl" id="allDocLbl">📋 All compliance records</div><div class="sec-line"></div></div>
+    <div class="panel" id="allDocPnl">
+      <div class="ph">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="ptitle2" id="cTit">All Documents</span>
+          <span class="bdg" id="cBdg" style="background:var(--sf2);color:var(--tx2);">—</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="fltr">
+            <button class="fb active" data-df="all" onclick="setDF('all')">All</button>
+            <button class="fb" data-df="WorkPermitExpiry" onclick="setDF('WorkPermitExpiry')">🪪 Work Permit</button>
+            <button class="fb" data-df="PassportExpiry" onclick="setDF('PassportExpiry')">📘 Passport</button>
+            <button class="fb" data-df="CPR Expiry" onclick="setDF('CPR Expiry')">🏥 CPR</button>
+            <button class="fb" data-df="DrivingLicenseExpiry" onclick="setDF('DrivingLicenseExpiry')">🚗 Driving Lic</button>
+          </div>
+          <button class="coll-btn" onclick="toggleColl('allDocColl','allDocColBtn')" id="allDocColBtn">−</button>
+        </div>
+      </div>
+      <div id="allDocColl">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr>
+              <th class="srt" onclick="sortC('id')">Rider ID <span class="si2"></span></th>
+              <th class="srt" onclick="sortC('name')">Name <span class="si2"></span></th>
+              <th class="srt" onclick="sortC('doc')">Document <span class="si2"></span></th>
+              <th class="srt" onclick="sortC('expiry')">Expiry Date <span class="si2"></span></th>
+              <th class="srt" onclick="sortC('days')">Days Left <span class="si2"></span></th>
+              <th>Status</th><th>Edit</th><th>Drive</th>
+            </tr></thead>
+            <tbody id="cTb"><tr class="er"><td colspan="8">Connect your sheet to load</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /compliance -->
+
+</div><!-- /main -->
+
+<!-- EDIT MODAL -->
+<div class="ov" id="editMo">
+  <div class="mo">
+    <div class="mt" id="moTit">Edit Expiry Dates</div>
+    <div class="ms">Changes save directly to your Google Sheet</div>
+    <div class="mg" id="moGrid"></div>
+    <div class="mac"><button class="bts" onclick="closeMo()">Cancel</button><button class="btp" onclick="saveMo()">💾 Save to Sheet</button></div>
+  </div>
+</div>
+
+<!-- ADD COMPLIANCE MODAL -->
+<div class="ov" id="addMo">
+  <div class="mo">
+    <div class="mt" id="addMoTit">Add Compliance Record</div>
+    <div class="ms">Leave dates blank if unknown — rider shows as Incomplete until updated.</div>
+    <div class="mg" id="addMoGrid"></div>
+    <div class="mac"><button class="bts" onclick="closeAddMo()">Cancel</button><button class="btp" onclick="saveAddMo()">💾 Add to Compliance Sheet</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════
+const DC = ['WorkPermitExpiry','PassportExpiry','CPR Expiry','DrivingLicenseExpiry'];
+const DS = ['Work Permit','Passport','CPR','Driving Lic'];
+const CC = {id:'Rider ID',name:'Rider Name',status:'Status',link:'Document Links',remarks:'Remarks'};
+const DP_KW='delivery', SV_KW='seven';
+// ══════════════════════════════════
+
+const today=new Date(); today.setHours(0,0,0,0);
+document.getElementById('tday').textContent='Today: '+fmt(today);
+let URL_=localStorage.getItem('cmp_url')||'';
+if(URL_) document.getElementById('cfgBanner').classList.add('hidden');
+
+function fmt(d){if(!d||isNaN(d))return'—';return d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'});}
+function toInp(d){if(!d||isNaN(d))return'';return new Date(d).toISOString().split('T')[0];}
+function addM(d,n){const r=new Date(d);r.setMonth(r.getMonth()+n);return r;}
+function dif(d){return Math.round((d-today)/86400000);}
+function pDate(v){if(!v)return null;const d=new Date(v);return isNaN(d)?null:d;}
+function gst(e){if(!e||isNaN(e))return null;if(e<=today)return'ex';if(e<=addM(today,1))return'1m';if(e<=addM(today,3))return'3m';if(e<=addM(today,6))return'6m';return'ok';}
+function setS(t,m){document.getElementById('sd').className='sd'+(t==='ok'?'':t==='load'?' loading':' error');document.getElementById('st').textContent=m;}
+function toast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(type?' '+type:'');setTimeout(()=>t.classList.remove('show'),3500);}
+function fget(row,key){if(row[key]!==undefined&&row[key]!==null&&String(row[key])!=='')return row[key];const lk=key.toLowerCase().trim();const k=Object.keys(row).find(k=>k.toLowerCase().trim()===lk);return k?row[k]:'';}
+function findLink(row){const v=row[CC.link]||'';if(v)return v;const k=Object.keys(row).find(k=>k.toLowerCase().replace(/\s/g,'').includes('documentlink')||k.toLowerCase().includes('drive'));return k?row[k]:'';}
+function stClass(s){const l=(s||'').toLowerCase();if(l==='working')return'p-wk';if(l.includes('vacation')||l.includes('short'))return'p-vc';if(l.includes('accident'))return'p-acc';if(l.includes('resign'))return'p-res';if(l.includes('black'))return'p-blk';return'';}
+function stLabel(s){const l=(s||'').toLowerCase();if(l==='working')return'Working';if(l.includes('vacation')||l.includes('short'))return'Vacation';if(l.includes('accident'))return'Accident';if(l.includes('resign'))return'Resigned';if(l.includes('black'))return'Blacklisted';return s||'—';}
+
+const PILL={ex:'p-ex','1m':'p-1m','3m':'p-3m','6m':'p-6m',ok:'p-ok'};
+const PLBL={ex:'Expired','1m':'< 1 month','3m':'< 3 months','6m':'< 6 months',ok:'Valid'};
+const PDOT={ex:'#D93025','1m':'#C0392B','3m':'#C05621','6m':'#C89000',ok:'#1A7F4B'};
+const CTIT={all:'All Documents',ex:'Expired','1m':'< 1 Month','3m':'< 3 Months','6m':'< 6 Months'};
+const CBDG={all:'background:var(--sf2);color:var(--tx2)',ex:'background:var(--rbg);color:var(--red)','1m':'background:#FFF1F0;color:#C0392B','3m':'background:var(--obg);color:var(--ora)','6m':'background:var(--ybg);color:var(--yc)'};
+
+let fleetByMonth={},monthNames=[],allRiders=[],compRows=[],flatComp=[];
+let selMonth='',cFilter='all',docFilter='all';
+let fSort='name',fDir='asc',cSort='expiry',cDir='asc';
+let fleetFilter='all';
+let moRowIdx=null,addMoData=null;
+let stC_=null,cmpC_=null,donutC_=null,barC_=null;
+
+// ─── TAB ──────────────────────────────────────────
+function switchTab(tab){
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  const tb=document.getElementById('tab-'+tab),pn=document.getElementById('panel-'+tab);
+  if(tb)tb.classList.add('active');if(pn)pn.classList.add('active');
+  if(tab==='comp'&&flatComp.length)setTimeout(()=>{updateCompCharts();updateCompCards();},60);
+}
+
+// ─── COLLAPSIBLE ──────────────────────────────────
+function toggleColl(bodyId,btnId){
+  const body=document.getElementById(bodyId);
+  const btn=document.getElementById(btnId);
+  if(!body)return;
+  const collapsed=body.classList.toggle('coll-body');
+  if(btn)btn.textContent=body.classList.contains('coll-body')?'+'  :'−';
+}
+// Init: add coll-body class support
+document.querySelectorAll('.coll-btn').forEach(b=>{b.textContent='−';});
+
+// ─── LOAD ─────────────────────────────────────────
+async function loadData(){
+  if(!URL_){setS('error','Not connected');return;}
+  setS('load','Fetching…');
+  document.getElementById('si3').className='spin';
+  try{
+    const res=await fetch(URL_+'?t='+Date.now());
+    const json=await res.json();
+    if(!json.success)throw new Error(json.error);
+    fleetByMonth=json.fleetByMonth||{};
+    monthNames=json.monthNames||[];
+    allRiders=json.allRiders||[];
+    compRows=json.compliance||[];
+    buildFlat();
+    buildMonthBtns();
+    if(!selMonth&&monthNames.length)selMonth=monthNames[0];
+    renderFleet();
+    if(document.getElementById('panel-comp').classList.contains('active')){
+      updateCompCards();updateCompCharts();
+    } else {
+      updateCompCards();
+    }
+    renderMissing();renderIncomplete();renderCompTable();
+    document.getElementById('tc-fleet').textContent=monthNames.length+' months';
+    document.getElementById('tc-comp').textContent=compRows.length+' riders';
+    setS('ok',`${allRiders.length} total · ${new Date().toLocaleTimeString()}`);
+  }catch(e){setS('error','Failed: '+e.message);toast('Could not load. Check URL.','err');}
+  document.getElementById('si3').className='';
+}
+
+function buildFlat(){
+  flatComp=[];
+  compRows.forEach(row=>{
+    const link=findLink(row);
+    DC.forEach(col=>{
+      const ex=pDate(row[col]);
+      if(ex)flatComp.push({id:String(row[CC.id]||'').trim(),name:row[CC.name]||'',wst:row[CC.status]||'',link,doc:col,expiry:ex,_ri:row._rowIndex});
+    });
+  });
+}
+
+// ─── MONTH BUTTONS ────────────────────────────────
+function buildMonthBtns(){
+  const el=document.getElementById('mbtns');
+  if(!monthNames.length){el.innerHTML='<span style="font-size:13px;color:var(--tx3);">No month sheets found</span>';return;}
+  el.innerHTML=monthNames.map(m=>`<button class="mbtn${m===selMonth?' active':''}" onclick="selMon('${m}')">${m.replace('_'," '")}</button>`).join('');
+}
+function selMon(m){
+  selMonth=m;
+  document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')===`selMon('${m}')`));
+  renderFleet();
+}
+
+// ─── FLEET RENDER ─────────────────────────────────
+function classifyStatus(r){
+  const s=(fget(r,'Status')||'').toLowerCase();
+  if(s==='working')return'working';
+  if(s.includes('vacation')||s.includes('short'))return'vacation';
+  if(s.includes('accident'))return'accident';
+  if(s.includes('resign'))return'resigned';
+  if(s.includes('black'))return'blacklisted';
+  return'other';
+}
+
+function filterFleet(f){
+  fleetFilter=fleetFilter===f?'all':f;
+  document.querySelectorAll('.fcard').forEach(c=>c.classList.remove('active'));
+  const map={working:'fc-wk',vacation:'fc-vc',accident:'fc-ac',resigned:'fc-rs',blacklisted:'fc-bk',other:'fc-ot'};
+  if(fleetFilter!=='all'&&map[fleetFilter]){document.getElementById(map[fleetFilter]).classList.add('active');}
+  renderFleetTable();
+}
+
+function sortF(col){if(fSort===col)fDir=fDir==='asc'?'desc':'asc';else{fSort=col;fDir='asc';}renderFleetTable();}
+
+function renderFleet(){
+  const rows=[...(fleetByMonth[selMonth]||[])];
+  document.getElementById('selMon')&&(document.getElementById('selMon').textContent=selMonth.replace('_'," '"));
+  document.getElementById('fleetMonLbl').textContent=selMonth.replace('_'," '");
+
+  // counts
+  const cnt={working:0,vacation:0,accident:0,resigned:0,blacklisted:0,other:0};
+  rows.forEach(r=>cnt[classifyStatus(r)]++);
+  const tot=rows.length||1;
+  const pct=n=>Math.round(n/tot*100)+'%';
+  ['wk','vc','ac','rs','bk','ot'].forEach((k,i)=>{
+    const key=['working','vacation','accident','resigned','blacklisted','other'][i];
+    const numEl=document.getElementById('fn-'+k);
+    const pctEl=document.getElementById('fp-'+k);
+    if(numEl)numEl.textContent=cnt[key];
+    if(pctEl)pctEl.textContent=pct(cnt[key]);
+  });
+
+  // vehicle breakdown
+  const isDP=r=>(fget(r,'3PL Name')||'').toLowerCase().includes(DP_KW);
+  const isSV=r=>(fget(r,'3PL Name')||'').toLowerCase().includes(SV_KW);
+  const isBike=r=>(fget(r,'Vehicle')||'').toLowerCase().includes('bike')||(fget(r,'Vehicle')||'').toLowerCase().includes('moto');
+  const isCar=r=>(fget(r,'Vehicle')||'').toLowerCase().includes('car');
+  document.getElementById('dp-bike').textContent=rows.filter(r=>isDP(r)&&isBike(r)).length;
+  document.getElementById('dp-car').textContent=rows.filter(r=>isDP(r)&&isCar(r)).length;
+  document.getElementById('sv-bike').textContent=rows.filter(r=>isSV(r)&&isBike(r)).length;
+  document.getElementById('sv-car').textContent=rows.filter(r=>isSV(r)&&isCar(r)).length;
+
+  // status chart (doughnut with percentages)
+  if(stC_)stC_.destroy();
+  stC_=new Chart(document.getElementById('statusChart'),{
+    type:'doughnut',
+    data:{
+      labels:['Working','Vacation','Accident','Resigned','Blacklisted','Other'],
+      datasets:[{data:[cnt.working,cnt.vacation,cnt.accident,cnt.resigned,cnt.blacklisted,cnt.other],
+        backgroundColor:['#1A7F4B','#D97706','#E85D04','#D93025','#4B0082','#9BA3BC'],borderWidth:0,hoverOffset:5}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',
+      onClick:(e,els)=>{if(els.length){const labels=['working','vacation','accident','resigned','blacklisted','other'];filterFleet(labels[els[0].index]);}},
+      plugins:{legend:{display:true,position:'right',labels:{color:'#4A5680',font:{size:11,family:'Sora'},boxWidth:10,boxHeight:10,borderRadius:3,
+        generateLabels:chart=>{const ds=chart.data.datasets[0];return chart.data.labels.map((l,i)=>({text:`${l} ${pct(ds.data[i])}`,fillStyle:ds.backgroundColor[i],strokeStyle:ds.backgroundColor[i],hidden:false,index:i}));}}}}
+    }
+  });
+
+  // company chart
+  const dp=rows.filter(r=>isDP(r)).length;
+  const sv=rows.filter(r=>isSV(r)).length;
+  if(cmpC_)cmpC_.destroy();
+  cmpC_=new Chart(document.getElementById('companyChart'),{
+    type:'doughnut',
+    data:{labels:['DeliveryPoint','Sevens','Other'],datasets:[{data:[dp,sv,rows.length-dp-sv],backgroundColor:['#00AEEF','#A8D400','#9BA3BC'],borderWidth:0,hoverOffset:5}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',
+      plugins:{legend:{display:true,position:'right',labels:{color:'#4A5680',font:{size:11,family:'Sora'},boxWidth:10,boxHeight:10,borderRadius:3,
+        generateLabels:chart=>{const ds=chart.data.datasets[0];return chart.data.labels.map((l,i)=>({text:`${l} (${ds.data[i]})`,fillStyle:ds.backgroundColor[i],strokeStyle:ds.backgroundColor[i],hidden:false,index:i}));}}}}
+    }
+  });
+
+  renderFleetTable();
+}
+
+function renderFleetTable(){
+  const rows=[...(fleetByMonth[selMonth]||[])];
+  let fil=fleetFilter==='all'?rows:rows.filter(r=>classifyStatus(r)===fleetFilter);
+  fil.sort((a,b)=>{
+    const va=String(fget(a,fSort==='id'?'Id':'Rider Name')||'');
+    const vb=String(fget(b,fSort==='id'?'Id':'Rider Name')||'');
+    return fDir==='asc'?va.localeCompare(vb,undefined,{numeric:true}):vb.localeCompare(va,undefined,{numeric:true});
+  });
+  const lbl=document.getElementById('fleetFilterLbl');
+  if(lbl)lbl.textContent=fleetFilter!=='all'?'Filtered: '+fleetFilter:'';
+  document.getElementById('fleetBdg').textContent=fil.length+' riders';
+  const tb=document.getElementById('ftb');
+  if(!fil.length){tb.innerHTML=`<tr class="er"><td colspan="7">No riders found</td></tr>`;return;}
+  tb.innerHTML=fil.map(r=>{
+    const id=String(fget(r,'Id')||r._id||'');
+    const name=String(fget(r,'Rider Name')||'');
+    const co=String(fget(r,'3PL Name')||'');
+    const st=fget(r,'Status')||'';
+    const sc=stClass(st),sl=stLabel(st);
+    const ph=String(fget(r,'Phone Number')||'');
+    const des=String(fget(r,'Designation')||'');
+    const veh=String(fget(r,'Vehicle')||'');
+    return `<tr>
+      <td class="mono" style="color:var(--tx3);font-size:12px;">${id||'—'}</td>
+      <td style="font-weight:500;">${name||'—'}</td>
+      <td style="color:var(--tx2);">${co||'—'}</td>
+      <td>${sc?`<span class="pill ${sc}">${sl}</span>`:`<span style="font-size:12px;color:var(--tx2);">${st||'—'}</span>`}</td>
+      <td class="mono" style="color:var(--tx2);font-size:12px;">${ph||'—'}</td>
+      <td style="color:var(--tx2);">${des||'—'}</td>
+      <td style="color:var(--tx2);">${veh||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── COMPLIANCE CARDS ──────────────────────────────
+function updateCompCards(){
+  const c={ex:0,'1m':0,'3m':0,'6m':0};
+  flatComp.forEach(r=>{const s=gst(r.expiry);if(s&&s!=='ok')c[s]++;});
+  const mis=allRiders.filter(r=>r._compStatus==='missing').length;
+  const inc=allRiders.filter(r=>r._compStatus==='incomplete').length;
+  ['ex','1m','3m','6m'].forEach(k=>{const el=document.getElementById('cn-'+k);if(el)el.textContent=c[k];});
+  const me=document.getElementById('cn-mis');if(me)me.textContent=mis;
+  const ie=document.getElementById('cn-inc');if(ie)ie.textContent=inc;
+  const mb=document.getElementById('misBdg');if(mb)mb.textContent=mis+' riders';
+  const ib=document.getElementById('incBdg');if(ib)ib.textContent=inc+' riders';
+  [['ex','cc-ex'],['1m','cc-1m'],['3m','cc-3m'],['6m','cc-6m']].forEach(([key,id])=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.onclick=()=>{
+      cFilter=cFilter===key?'all':key;
+      document.querySelectorAll('.comp-cards-row .card').forEach(c=>c.classList.remove('active'));
+      if(cFilter!=='all'){const a=document.getElementById(id);if(a)a.classList.add('active');}
+      renderCompTable();
+      scrollToAllDocs();
+    };
+  });
+}
+
+// ─── SCROLL HELPERS ───────────────────────────────
+function scrollToAllDocs(){
+  // Expand if collapsed
+  const b=document.getElementById('allDocColl');
+  if(b&&b.classList.contains('coll-body')){toggleColl('allDocColl','allDocColBtn');}
+  setTimeout(()=>{
+    const el=document.getElementById('allDocPnl');
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  },100);
+}
+function scrollToMissing(){
+  const b=document.getElementById('misColl');
+  if(b&&b.classList.contains('coll-body')){toggleColl('misColl','misColBtn');}
+  setTimeout(()=>{const el=document.getElementById('misPnl');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},100);
+}
+function scrollToIncomplete(){
+  const b=document.getElementById('incColl');
+  if(b&&b.classList.contains('coll-body')){toggleColl('incColl','incColBtn');}
+  setTimeout(()=>{const el=document.getElementById('incPnl');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},100);
+}
+
+// ─── COMPLIANCE CHARTS ────────────────────────────
+function updateCompCharts(){
+  const c={ex:0,'1m':0,'3m':0,'6m':0};
+  flatComp.forEach(r=>{const s=gst(r.expiry);if(s&&s!=='ok')c[s]++;});
+  const dd=[c.ex,c['1m'],c['3m'],c['6m']];
+  const dc=['#D93025','#E8614D','#C05621','#C89000'];
+  const dl=['Expired','< 1 Month','< 3 Months','< 6 Months'];
+  const d2={};DC.forEach(d=>{d2[d]={ex:0,'1m':0,'3m':0,'6m':0};});
+  flatComp.forEach(r=>{const s=gst(r.expiry);if(s&&s!=='ok')d2[r.doc][s]++;});
+  if(donutC_)donutC_.destroy();
+  donutC_=new Chart(document.getElementById('compDonut'),{type:'doughnut',data:{labels:dl,datasets:[{data:dd,backgroundColor:dc,borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}});
+  document.getElementById('compLgnd').innerHTML=dl.map((l,i)=>`<div class="li"><span class="ld" style="background:${dc[i]}"></span><span>${l}</span><span class="lv">${dd[i]}</span></div>`).join('');
+  if(barC_)barC_.destroy();
+  barC_=new Chart(document.getElementById('docBar'),{
+    type:'bar',
+    data:{labels:DS,datasets:[
+      {label:'Expired',   data:DC.map(d=>d2[d].ex), backgroundColor:'#D93025',borderRadius:4},
+      {label:'< 1 Month', data:DC.map(d=>d2[d]['1m']),backgroundColor:'#E8614D',borderRadius:4},
+      {label:'< 3 Months',data:DC.map(d=>d2[d]['3m']),backgroundColor:'#C05621',borderRadius:4},
+      {label:'< 6 Months',data:DC.map(d=>d2[d]['6m']),backgroundColor:'#C89000',borderRadius:4},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      onClick:(e,els)=>{
+        if(els.length){
+          setDF(DC[els[0].index]);
+          scrollToAllDocs();
+        }
+      },
+      plugins:{legend:{display:true,labels:{color:'#4A5680',font:{size:11,family:'Sora'},boxWidth:10,boxHeight:10,borderRadius:3}}},
+      scales:{x:{stacked:true,grid:{display:false},ticks:{color:'#8A93B0',font:{size:11}}},y:{stacked:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{color:'#8A93B0',font:{size:11}}}},barPercentage:.6}
+  });
+}
+
+// ─── MISSING & INCOMPLETE ─────────────────────────
+function renderMissing(){
+  const mis=allRiders.filter(r=>r._compStatus==='missing');
+  const tb=document.getElementById('misTb');if(!tb)return;
+  if(!mis.length){tb.innerHTML=`<tr class="er"><td colspan="7">✅ No missing compliance records</td></tr>`;return;}
+  tb.innerHTML=mis.map(r=>{
+    const id=String(r._id||fget(r,'Id')||'');
+    const name=String(fget(r,'Rider Name')||'');
+    const co=String(fget(r,'3PL Name')||'');
+    const st=fget(r,'Status')||'';
+    const ph=String(fget(r,'Phone Number')||'');
+    const mon=r._latestMonth||'';
+    const sc=stClass(st),sl=stLabel(st);
+    const sN=name.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+    return `<tr>
+      <td class="mono" style="color:var(--tx3);font-size:12px;">${id||'—'}</td>
+      <td style="font-weight:500;">${name||'—'}</td>
+      <td style="color:var(--tx2);">${co||'—'}</td>
+      <td>${sc?`<span class="pill ${sc}">${sl}</span>`:`<span style="font-size:12px;">${st||'—'}</span>`}</td>
+      <td class="mono" style="font-size:12px;">${ph||'—'}</td>
+      <td style="color:var(--tx2);font-size:12px;">${mon||'—'}</td>
+      <td><button class="btn-a" onclick="openAddMo('${id}','${sN}')">+ Add Docs</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderIncomplete(){
+  const inc=allRiders.filter(r=>r._compStatus==='incomplete');
+  const tb=document.getElementById('incTb');if(!tb)return;
+  if(!inc.length){tb.innerHTML=`<tr class="er"><td colspan="8">✅ No incomplete compliance records</td></tr>`;return;}
+  tb.innerHTML=inc.map(r=>{
+    const id=String(r._id||fget(r,'Id')||'');
+    const name=String(fget(r,'Rider Name')||'');
+    const st=fget(r,'Status')||'';
+    const sc=stClass(st),sl=stLabel(st);
+    const comp=compRows.find(c=>String(c[CC.id]||'').trim()===id);
+    const sN=name.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+    const gD=col=>comp?fmt(pDate(comp[col])):'—';
+    const hasDate=col=>comp&&pDate(comp[col]);
+    return `<tr>
+      <td class="mono" style="color:var(--tx3);font-size:12px;">${id||'—'}</td>
+      <td style="font-weight:500;">${name||'—'}</td>
+      <td>${sc?`<span class="pill ${sc}">${sl}</span>`:`<span style="font-size:12px;">${st||'—'}</span>`}</td>
+      ${DC.map(col=>`<td class="mono" style="font-size:12px;color:${hasDate(col)?'var(--tx)':'var(--tx3)'};">${gD(col)}</td>`).join('')}
+      <td><button class="btn-e" onclick="openEditById('${id}','${sN}')">✏️ Update</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── COMPLIANCE TABLE ──────────────────────────────
+function setDF(doc){
+  docFilter=doc;
+  document.querySelectorAll('[data-df]').forEach(b=>b.classList.toggle('active',b.dataset.df===doc));
+  renderCompTable();
+}
+function sortC(col){if(cSort===col)cDir=cDir==='asc'?'desc':'asc';else{cSort=col;cDir='asc';}renderCompTable();}
+function renderCompTable(){
+  let rows=cFilter==='all'?[...flatComp]:flatComp.filter(r=>gst(r.expiry)===cFilter);
+  if(docFilter!=='all')rows=rows.filter(r=>r.doc===docFilter);
+  rows.sort((a,b)=>{
+    if(cSort==='expiry'||cSort==='days')return cDir==='asc'?a.expiry-b.expiry:b.expiry-a.expiry;
+    const va=String(a[{id:'id',name:'name',doc:'doc'}[cSort]||cSort]||'');
+    const vb=String(b[{id:'id',name:'name',doc:'doc'}[cSort]||cSort]||'');
+    return cDir==='asc'?va.localeCompare(vb,undefined,{numeric:true}):vb.localeCompare(va,undefined,{numeric:true});
+  });
+  let tit=CTIT[cFilter]||'All Documents';
+  if(docFilter!=='all')tit+=' · '+DS[DC.indexOf(docFilter)];
+  const te=document.getElementById('cTit');if(te)te.textContent=tit;
+  const b=document.getElementById('cBdg');if(b){b.style.cssText=CBDG[cFilter]||CBDG['all'];b.textContent=rows.length+' records';}
+  const tb=document.getElementById('cTb');
+  if(!rows.length){tb.innerHTML=`<tr class="er"><td colspan="8">No records found</td></tr>`;return;}
+  tb.innerHTML=rows.slice(0,150).map(r=>{
+    const s=gst(r.expiry);const d=dif(r.expiry);
+    const dt=d<0?`${Math.abs(d)}d overdue`:d===0?'Today':`${d}d`;
+    const dc=d<0?'var(--red)':d<30?'#C0392B':d<90?'var(--ora)':'var(--tx2)';
+    const lnk=(r.link||'').trim();
+    const sN=(r.name||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+    return `<tr>
+      <td class="mono" style="color:var(--tx3);font-size:12px;">${r.id||'—'}</td>
+      <td style="font-weight:500;">${r.name||'—'}</td>
+      <td style="color:var(--tx2);">${r.doc}</td>
+      <td class="mono">${fmt(r.expiry)}</td>
+      <td class="mono" style="color:${dc};font-weight:500;">${dt}</td>
+      <td><span class="pill ${PILL[s]||'p-ok'}"><span class="dot" style="background:${PDOT[s]||PDOT.ok}"></span>${PLBL[s]||'Valid'}</span></td>
+      <td><button class="btn-e" onclick="openMo(${r._ri},'${sN}')">✏️ Edit</button></td>
+      <td>${lnk?`<a class="drv" href="${lnk}" target="_blank">📁 Open</a>`:`<span style="color:var(--tx3);font-size:11px;">—</span>`}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── SEARCH ───────────────────────────────────────
+document.getElementById('cSearch').addEventListener('input',doCS);
+function doCS(){
+  const q=document.getElementById('cSearch').value.trim().toLowerCase();
+  const out=document.getElementById('cResult');
+  if(!q){out.innerHTML='';return;}
+  const rider=compRows.find(r=>(r[CC.name]||'').toLowerCase().includes(q)||String(r[CC.id]||'').includes(q));
+  if(!rider){out.innerHTML=`<div class="nf">No rider found for "<b>${q}</b>"</div>`;return;}
+  const ini=(rider[CC.name]||'??').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  const durl=(findLink(rider)||'').trim();
+  const sN=(rider[CC.name]||'').replace(/'/g,"\\'");
+  const items=DC.map((col,i)=>{
+    const ex=pDate(rider[col]);
+    if(!ex)return `<div class="di"><div class="dl">${DS[i]}</div><div class="dv">—</div><span class="pill p-inc" style="font-size:10px;">No date</span><button class="eb" onclick="openMo(${rider._rowIndex},'${sN}')">✏️ Add</button></div>`;
+    const s=gst(ex);const d2=dif(ex);
+    return `<div class="di"><div class="dl">${DS[i]}</div><div class="dv">${fmt(ex)}</div>
+      <span class="pill ${PILL[s]||'p-ok'}"><span class="dot" style="background:${PDOT[s]||PDOT.ok}"></span>${PLBL[s]||'Valid'}</span>
+      <div class="dd">${d2<0?Math.abs(d2)+'d ago':d2+'d left'}</div>
+      <button class="eb" onclick="openMo(${rider._rowIndex},'${sN}')">✏️ Edit</button></div>`;
+  }).join('');
+  out.innerHTML=`<div class="rc">
+    <div class="rh">
+      <div style="display:flex;align-items:center;gap:12px;"><div class="ava">${ini}</div>
+        <div><div class="rn">${rider[CC.name]||'Unknown'}</div><div class="ri">ID: ${rider[CC.id]||'—'} · ${rider[CC.status]||'—'}</div></div></div>
+      ${durl?`<a class="drv" href="${durl}" target="_blank">📁 Drive Folder</a>`:''}
+    </div>
+    <div class="dg">${items}</div>
+  </div>`;
+}
+function clearCS(){document.getElementById('cSearch').value='';document.getElementById('cResult').innerHTML='';}
+
+// ─── EDIT MODAL ───────────────────────────────────
+function openMo(ri,name){
+  if(!URL_){toast('Connect Google Sheet first','err');return;}
+  moRowIdx=ri;
+  const rider=compRows.find(r=>r._rowIndex===ri);
+  document.getElementById('moTit').textContent='Edit Dates — '+name;
+  document.getElementById('moGrid').innerHTML=DC.map((col,i)=>{
+    const ex=pDate(rider?rider[col]:null);
+    return `<div class="fg"><label>${DS[i]}</label><input type="date" id="me${i}" value="${ex?toInp(ex):''}"/></div>`;
+  }).join('');
+  document.getElementById('editMo').classList.add('open');
+}
+function openEditById(id,name){
+  const r=compRows.find(r=>String(r[CC.id]||'').trim()===String(id).trim());
+  if(!r){toast('No compliance record found','err');return;}
+  openMo(r._rowIndex,name);
+}
+function closeMo(){document.getElementById('editMo').classList.remove('open');}
+document.getElementById('editMo').addEventListener('click',function(e){if(e.target===this)closeMo();});
+async function saveMo(){
+  const btn=document.querySelector('#editMo .btp');btn.textContent='Saving…';btn.disabled=true;
+  try{
+    const res=await Promise.all(DC.map((col,i)=>fetch(URL_,{method:'POST',body:JSON.stringify({action:'edit',rowIndex:moRowIdx,column:col,value:document.getElementById('me'+i).value})}).then(r=>r.json())));
+    if(res.some(r=>!r.success))throw new Error(res.find(r=>!r.success).error);
+    toast('Dates updated ✓','ok');closeMo();setTimeout(loadData,800);
+  }catch(e){toast('Save failed: '+e.message,'err');}
+  btn.textContent='💾 Save to Sheet';btn.disabled=false;
+}
+
+// ─── ADD COMPLIANCE ───────────────────────────────
+function openAddMo(id,name){
+  if(!URL_){toast('Connect Google Sheet first','err');return;}
+  addMoData={id,name};
+  document.getElementById('addMoTit').textContent='Add Compliance — '+name;
+  document.getElementById('addMoGrid').innerHTML=`
+    ${DC.map((col,i)=>`<div class="fg"><label>${DS[i]}</label><input type="date" id="ac${i}"/></div>`).join('')}
+    <div class="fg"><label>Document Links</label><input type="text" id="acLnk" placeholder="Google Drive URL"/></div>
+    <div class="fg"><label>Remarks</label><input type="text" id="acRmk" placeholder="Incomplete"/></div>
+  `;
+  document.getElementById('addMo').classList.add('open');
+}
+function closeAddMo(){document.getElementById('addMo').classList.remove('open');addMoData=null;}
+document.getElementById('addMo').addEventListener('click',function(e){if(e.target===this)closeAddMo();});
+async function saveAddMo(){
+  if(!addMoData)return;
+  const fRow=allRiders.find(r=>String(r._id||fget(r,'Id')||'').trim()===String(addMoData.id).trim());
+  const row={};
+  row[CC.id]=addMoData.id;
+  row[CC.name]=addMoData.name||(fRow?fget(fRow,'Rider Name'):'');
+  row[CC.status]=fRow?fget(fRow,'Status'):'working';
+  DC.forEach((col,i)=>{row[col]=document.getElementById('ac'+i).value||'';});
+  row[CC.link]=document.getElementById('acLnk').value.trim();
+  row[CC.remarks]=document.getElementById('acRmk').value.trim()||'Incomplete';
+  const btn=document.querySelector('#addMo .btp');btn.textContent='Saving…';btn.disabled=true;
+  try{
+    const res=await fetch(URL_,{method:'POST',body:JSON.stringify({action:'add_compliance',row})});
+    const json=await res.json();
+    if(!json.success)throw new Error(json.error);
+    toast('Added to compliance ✓','ok');closeAddMo();setTimeout(loadData,1000);
+  }catch(e){toast('Failed: '+e.message,'err');}
+  btn.textContent='💾 Add to Compliance Sheet';btn.disabled=false;
+}
+
+// ─── CONFIG ───────────────────────────────────────
+function saveUrl(){
+  const u=document.getElementById('scriptUrl').value.trim();
+  if(!u){toast('Enter a valid URL','err');return;}
+  URL_=u;localStorage.setItem('cmp_url',u);
+  document.getElementById('cfgBanner').classList.add('hidden');loadData();
+}
+function toggleGuide(){const g=document.getElementById('guide');g.style.display=g.style.display==='block'?'none':'block';}
+
+// ─── INIT ─────────────────────────────────────────
+if(URL_){loadData();}else{setS('error','Not connected — paste your Apps Script URL above');}
+setInterval(()=>{if(URL_)loadData();},5*60*1000);
+</script>
+</body>
+</html>
