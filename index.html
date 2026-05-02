@@ -109,7 +109,7 @@ tr:hover td{background:#f8f9fa}
 </div>
 <div class="toast" id="toast"></div>
 <script>
-const URL='https://script.google.com/macros/s/AKfycbwsW9raMhGIRuXKGUwlqDSPhW18xOHOhCKnr0HLWsOzmoTEH0lpU4YHvnc9WQl5xgZJ/exec';
+const URL='https://script.google.com/macros/s/AKfycbxxxUqObB5woS_0CLNWrQ8uNKwXdHzw7xCbkHnqWNzxY_JOm1Y2lorscXcfDfNQeCXJ/exec';
 const DC=['WorkPermitExpiry','PassportExpiry','CPR Expiry','DrivingLicenseExpiry'];
 const DL=['Work Permit','Passport','CPR','Driving Lic'];
 let data={},selMonth='',charts={},editRow=null,addData=null;
@@ -190,7 +190,7 @@ h+=`</div>`;
 if(miss.length){
 h+=`<div class="card"><h3 style="margin-bottom:1rem;font-size:14px">Missing Compliance</h3><table><thead><tr><th>ID</th><th>Name</th><th>Company</th><th>Action</th></tr></thead><tbody>`;
 miss.forEach(r=>{
-h+=`<tr><td>${get(r,'Id')}</td><td>${get(r,'Rider Name')}</td><td>${get(r,'3PL Name')}</td><td><button class="btn" onclick='openAdd("${get(r,'Id')}","${get(r,'Rider Name')}") '>Add</button></td></tr>`;
+h+=`<tr><td>${get(r,'Id')}</td><td>${get(r,'Rider Name')}</td><td>${get(r,'3PL Name')}</td><td><button class="btn" onclick='openAdd("${get(r,'Id')}","${get(r,'Rider Name')}")'>Add</button></td></tr>`;
 });
 h+=`</tbody></table></div>`;
 }
