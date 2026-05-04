@@ -187,6 +187,8 @@ function fget(row,key){if(row[key]!==undefined&&row[key]!==null&&String(row[key]
 function findLink(row){const v=row[CC.link]||'';if(v)return v;const k=Object.keys(row).find(k=>k.toLowerCase().replace(/\s/g,'').includes('documentlink')||k.toLowerCase().includes('drive'));return k?row[k]:''}
 function stClass(s){const l=(s||'').toLowerCase();if(l==='working')return'p-wk';if(l.includes('vacation')||l.includes('short'))return'p-vc';if(l.includes('accident'))return'p-acc';if(l.includes('resign'))return'p-res';if(l.includes('black'))return'p-blk';return''}
 function stLabel(s){const l=(s||'').toLowerCase();if(l==='working')return'Working';if(l.includes('vacation')||l.includes('short'))return'Vacation';if(l.includes('accident'))return'Accident';if(l.includes('resign'))return'Resigned';if(l.includes('black'))return'Blacklisted';return s||'—'}
+// NEW: Check if rider is active (not resigned/blacklisted)
+function isActiveRider(status){const s=(status||'').toLowerCase();return!s.includes('resign')&&!s.includes('black')}
 const PILL={ex:'p-ex','1m':'p-1m','3m':'p-3m','6m':'p-6m',ok:'p-ok'};
 const PLBL={ex:'Expired','1m':'< 1 month','3m':'< 3 months','6m':'< 6 months',ok:'Valid'};
 const PDOT={ex:'#D93025','1m':'#C0392B','3m':'#C05621','6m':'#C89000',ok:'#1A7F4B'};
@@ -451,14 +453,14 @@ async function saveAddMo(){
 <div class="card c-inc" id="cc-inc" onclick="scrollToIncomplete()"><div class="ctop"><span class="cico">📄</span><span class="ctag">Incomplete</span></div><div class="cnum" id="cn-inc">—</div><div class="clbl">Dates not added</div></div>
 </div>
 <div class="charts2">
-<div class="cpnl"><div class="ptit">Status overview</div><div style="position:relative;height:150px;"><canvas id="compDonut"></canvas></div><div class="lgnd" id="compLgnd"></div></div>
+<div class="cpnl"><div class="ptit">Status overview (active riders only)</div><div style="position:relative;height:150px;"><canvas id="compDonut"></canvas></div><div class="lgnd" id="compLgnd"></div></div>
 <div class="cpnl"><div class="ptit">By document type — click bar to filter all docs</div><div style="position:relative;height:200px;"><canvas id="docBar"></canvas></div></div>
 </div>
-<div class="sec-div"><div class="sec-line"></div><div class="sec-lbl">⚠️ Missing compliance records</div><div class="sec-line"></div></div>
+<div class="sec-div"><div class="sec-line"></div><div class="sec-lbl">⚠️ Missing compliance records (active riders only)</div><div class="sec-line"></div></div>
 <div class="panel" id="misPnl">
 <div class="ph">
 <div style="display:flex;align-items:center;gap:10px;">
-<span class="ptitle2">Missing — in fleet but no compliance record</span>
+<span class="ptitle2">Missing — active riders in fleet but no compliance record</span>
 <span class="bdg" id="misBdg" style="background:var(--rbg);color:var(--red);">0</span>
 </div>
 <button class="coll-btn" onclick="toggleColl('misColl','misColBtn')" id="misColBtn">−</button>
@@ -470,11 +472,11 @@ async function saveAddMo(){
 </div>
 </div>
 </div>
-<div class="sec-div"><div class="sec-line"></div><div class="sec-lbl">📄 Incomplete — dates not yet added</div><div class="sec-line"></div></div>
+<div class="sec-div"><div class="sec-line"></div><div class="sec-lbl">📄 Incomplete — dates not yet added (active riders only)</div><div class="sec-line"></div></div>
 <div class="panel" id="incPnl">
 <div class="ph">
 <div style="display:flex;align-items:center;gap:10px;">
-<span class="ptitle2">Incomplete — compliance record exists but no dates</span>
+<span class="ptitle2">Incomplete — active riders with compliance record but no dates</span>
 <span class="bdg" id="incBdg" style="background:var(--ybg);color:var(--yc);">0</span>
 </div>
 <button class="coll-btn" onclick="toggleColl('incColl','incColBtn')" id="incColBtn">−</button>
@@ -486,7 +488,7 @@ async function saveAddMo(){
 </div>
 </div>
 </div>
-<div class="sec-div" id="allDocsAnchor"><div class="sec-line"></div><div class="sec-lbl">📋 All compliance records</div><div class="sec-line"></div></div>
+<div class="sec-div" id="allDocsAnchor"><div class="sec-line"></div><div class="sec-lbl">📋 All compliance records (active riders only)</div><div class="sec-line"></div></div>
 <div class="srch">
 <div class="ptit" style="margin-bottom:10px;">🔍 Rider lookup — search & filter documents</div>
 <input class="sin" id="docSearch" type="text" placeholder="Type rider name or ID to filter table below…" oninput="searchAllDocs()"/>
@@ -585,9 +587,16 @@ function buildFlat(){
   flatComp=[];
   compRows.forEach(row=>{
     const link=findLink(row);
+    const riderId=String(row[CC.id]||'').trim();
+    // CRITICAL FIX: Get status from Fleet data (allRiders), NOT from Compliance sheet
+    // The Fleet dashboard has the most current status
+    const fleetRider=allRiders.find(r=>String(r._id||fget(r,'Id')||'').trim()===riderId);
+    const actualStatus=fleetRider?fget(fleetRider,'Status'):row[CC.status]||'';
+    // FILTER: Only include active riders (not resigned/blacklisted)
+    if(!isActiveRider(actualStatus))return;
     DC.forEach(col=>{
       const ex=pDate(row[col]);
-      if(ex)flatComp.push({id:String(row[CC.id]||'').trim(),name:row[CC.name]||'',wst:row[CC.status]||'',link,doc:col,expiry:ex,_ri:row._rowIndex});
+      if(ex)flatComp.push({id:riderId,name:row[CC.name]||'',wst:actualStatus,link,doc:col,expiry:ex,_ri:row._rowIndex});
     });
   });
 }
@@ -675,17 +684,20 @@ function renderFleetTable(){
 
 function updateCompCards(){
   const c={ex:0,'1m':0,'3m':0,'6m':0};
+  // FILTER: Only count active riders
   flatComp.forEach(r=>{const s=gst(r.expiry);if(s&&s!=='ok')c[s]++});
-  const mis=allRiders.filter(r=>r._compStatus==='missing').length;
-  const inc=allRiders.filter(r=>r._compStatus==='incomplete').length;
+  // FILTER: Only count active riders for missing/incomplete
+  const missing=allRiders.filter(r=>r._compStatus==='missing'&&isActiveRider(fget(r,'Status'))).length;
+  const incomplete=allRiders.filter(r=>r._compStatus==='incomplete'&&isActiveRider(fget(r,'Status'))).length;
   ['ex','1m','3m','6m'].forEach(k=>{const el=document.getElementById('cn-'+k);if(el)el.textContent=c[k]});
-  const me=document.getElementById('cn-mis');if(me)me.textContent=mis;
-  const ie=document.getElementById('cn-inc');if(ie)ie.textContent=inc;
-  const mb=document.getElementById('misBdg');if(mb)mb.textContent=mis+' riders';
-  const ib=document.getElementById('incBdg');if(ib)ib.textContent=inc+' riders';
+  const me=document.getElementById('cn-mis');if(me)me.textContent=missing;
+  const ie=document.getElementById('cn-inc');if(ie)ie.textContent=incomplete;
+  const mb=document.getElementById('misBdg');if(mb)mb.textContent=missing+' riders';
+  const ib=document.getElementById('incBdg');if(ib)ib.textContent=incomplete+' riders';
 }
 
 function renderAllDocs(){
+  // FILTER: flatComp already only contains active riders
   let rows=[...flatComp];
   if(allDocsStatusFilter!=='all')rows=rows.filter(r=>gst(r.expiry)===allDocsStatusFilter);
   if(allDocsTypeFilter!=='all')rows=rows.filter(r=>r.doc===allDocsTypeFilter);
@@ -717,6 +729,7 @@ function renderAllDocs(){
 
 function updateCompCharts(){
   const c={ex:0,'1m':0,'3m':0,'6m':0};
+  // FILTER: flatComp already only contains active riders
   flatComp.forEach(r=>{const s=gst(r.expiry);if(s&&s!=='ok')c[s]++});
   const dd=[c.ex,c['1m'],c['3m'],c['6m']];
   const dc=['#D93025','#E8614D','#C05621','#C89000'];
@@ -736,10 +749,11 @@ function updateCompCharts(){
 }
 
 function renderMissing(){
-  const mis=allRiders.filter(r=>r._compStatus==='missing');
+  // FILTER: Only show active riders
+  const mis=allRiders.filter(r=>r._compStatus==='missing'&&isActiveRider(fget(r,'Status')));
   const tb=document.getElementById('misTb');
   if(!tb)return;
-  if(!mis.length){tb.innerHTML=`<tr class="er"><td colspan="7">✅ No missing compliance records</td></tr>`;return}
+  if(!mis.length){tb.innerHTML=`<tr class="er"><td colspan="7">✅ No missing compliance records for active riders</td></tr>`;return}
   tb.innerHTML=mis.map(r=>{
     const id=String(r._id||fget(r,'Id')||'');
     const name=String(fget(r,'Rider Name')||'');
@@ -754,10 +768,11 @@ function renderMissing(){
 }
 
 function renderIncomplete(){
-  const inc=allRiders.filter(r=>r._compStatus==='incomplete');
+  // FILTER: Only show active riders
+  const inc=allRiders.filter(r=>r._compStatus==='incomplete'&&isActiveRider(fget(r,'Status')));
   const tb=document.getElementById('incTb');
   if(!tb)return;
-  if(!inc.length){tb.innerHTML=`<tr class="er"><td colspan="8">✅ No incomplete compliance records</td></tr>`;return}
+  if(!inc.length){tb.innerHTML=`<tr class="er"><td colspan="8">✅ No incomplete compliance records for active riders</td></tr>`;return}
   tb.innerHTML=inc.map(r=>{
     const id=String(r._id||fget(r,'Id')||'');
     const name=String(fget(r,'Rider Name')||'');
