@@ -269,6 +269,36 @@ function searchAllDocs(){
   renderAllDocs();
 }
 
+function exportFilteredDocs(){
+  let rows=[...flatComp];
+  if(allDocsSearch){
+    rows=rows.filter(r=>(r.name||'').toLowerCase().includes(allDocsSearch)||(r.id||'').includes(allDocsSearch));
+  }else{
+    if(allDocsStatusFilter!=='all')rows=rows.filter(r=>gst(r.expiry)===allDocsStatusFilter);
+    if(allDocsTypeFilter!=='all')rows=rows.filter(r=>r.doc===allDocsTypeFilter);
+  }
+  rows.sort((a,b)=>a.expiry-b.expiry);
+  if(!rows.length){toast('No records to export','err');return}
+  const hdrs=['Rider ID','Name','Document','Expiry Date','Days Left','Status'];
+  const csvRows=[hdrs.join(',')];
+  rows.forEach(r=>{
+    const d=dif(r.expiry);
+    const dt=d<0?(Math.abs(d)+'d overdue'):d===0?'Today':(d+'d');
+    const stMap={ex:'Expired','1m':'< 1 month','3m':'< 3 months','6m':'< 6 months',ok:'Valid'};
+    const s=stMap[gst(r.expiry)]||'Valid';
+    const docLbl=DS[DC.indexOf(r.doc)]||r.doc;
+    const cells=[r.id,'"'+(r.name||'').replace(/"/g,'""')+'"',docLbl,fmt(r.expiry),dt,s];
+    csvRows.push(cells.join(','));
+  });
+  const blob=new Blob([csvRows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const lbl=allDocsSearch?('search-'+allDocsSearch):{ex:'expired','1m':'expiring-1mo','3m':'expiring-3mo','6m':'expiring-6mo',all:'all-docs'}[allDocsStatusFilter]||'docs';
+  a.download='compliance-'+lbl+'-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  toast('Exported '+rows.length+' records as CSV ✓','ok');
+}
+
 function sortAllDocs(col){
   if(allDocsSort===col)allDocsDir=allDocsDir==='asc'?'desc':'asc';
   else{allDocsSort=col;allDocsDir='asc'}
@@ -491,7 +521,7 @@ async function saveAddMo(){
 <div class="sec-div" id="allDocsAnchor"><div class="sec-line"></div><div class="sec-lbl">📋 All compliance records (active riders only)</div><div class="sec-line"></div></div>
 <div class="srch">
 <div class="ptit" style="margin-bottom:10px;">🔍 Rider lookup — search & filter documents</div>
-<input class="sin" id="docSearch" type="text" placeholder="Type rider name or ID to filter table below…" oninput="searchAllDocs()"/>
+<input class="sin" id="docSearch" type="text" placeholder="Search any rider by name or ID — ignores active filters…" oninput="searchAllDocs()"/>
 <div class="fltr">
 <button class="fb active" data-doc="all" onclick="setDocTypeFilter('all')">All Types</button>
 <button class="fb" data-doc="WorkPermitExpiry" onclick="setDocTypeFilter('WorkPermitExpiry')">🪪 Work Permit</button>
@@ -506,7 +536,10 @@ async function saveAddMo(){
 <span class="ptitle2" id="allDocTitle">All Documents</span>
 <span class="bdg" id="allDocBdg" style="background:var(--sf2);color:var(--tx2);">—</span>
 </div>
+<div style="display:flex;align-items:center;gap:8px;">
+<button onclick="exportFilteredDocs()" style="font-size:11px;padding:5px 12px;background:var(--gbg);color:var(--grn);border:1px solid var(--gb);border-radius:8px;cursor:pointer;font-family:'Sora',sans-serif;font-weight:500;">⬇️ Export CSV</button>
 <button class="coll-btn" onclick="toggleColl('allDocBody','allDocColBtn')" id="allDocColBtn">−</button>
+</div>
 </div>
 <div id="allDocBody">
 <div style="overflow-x:auto;">
@@ -590,7 +623,7 @@ function buildFlat(){
     const riderId=String(row[CC.id]||'').trim();
     // CRITICAL FIX: Get status from Fleet data (allRiders), NOT from Compliance sheet
     // The Fleet dashboard has the most current status
-    const fleetRider=allRiders.find(r=>String(r._id||fget(r,'Id')||'').trim()===riderId);
+    const fleetRider=allRiders.find(r=>String(r._id||fget(r,'Id')||fget(r,'ID')||'').trim()===riderId);
     const actualStatus=fleetRider?fget(fleetRider,'Status'):row[CC.status]||'';
     // FILTER: Only include active riders (not resigned/blacklisted)
     if(!isActiveRider(actualStatus))return;
@@ -671,13 +704,13 @@ function renderFleetTable(){
   if(!fil.length){tb.innerHTML=`<tr class="er"><td colspan="7">No riders found</td></tr>`;return}
   tb.innerHTML=fil.map(r=>{
     const id=String(fget(r,'Id')||r._id||'');
-    const name=String(fget(r,'Rider Name')||'');
-    const co=String(fget(r,'3PL Name')||'');
-    const st=fget(r,'Status')||'';
+    const name=String(fget(r,'Rider Name')||fget(r,'Name')||fget(r,'RIDER NAME')||fget(r,'rider name')||'');
+    const co=String(fget(r,'3PL Name')||fget(r,'Company')||fget(r,'COMPANY')||'');
+    const st=fget(r,'Status')||fget(r,'STATUS')||'';
     const sc=stClass(st),sl=stLabel(st);
-    const ph=String(fget(r,'Phone Number')||'');
-    const des=String(fget(r,'Designation')||'');
-    const veh=String(fget(r,'Vehicle')||'');
+    const ph=String(fget(r,'Phone Number')||fget(r,'Phone')||fget(r,'PHONE')||'');
+    const des=String(fget(r,'Designation')||fget(r,'DESIGNATION')||'');
+    const veh=String(fget(r,'Vehicle')||fget(r,'Vehicle Type')||fget(r,'VEHICLE')||'');
     return`<tr><td class="mono" style="color:var(--tx3);font-size:12px;">${id||'—'}</td><td style="font-weight:500;">${name||'—'}</td><td style="color:var(--tx2);">${co||'—'}</td><td>${sc?`<span class="pill ${sc}">${sl}</span>`:`<span style="font-size:12px;color:var(--tx2);">${st||'—'}</span>`}</td><td class="mono" style="color:var(--tx2);font-size:12px;">${ph||'—'}</td><td style="color:var(--tx2);">${des||'—'}</td><td style="color:var(--tx2);">${veh||'—'}</td></tr>`;
   }).join('');
 }
@@ -699,9 +732,13 @@ function updateCompCards(){
 function renderAllDocs(){
   // FILTER: flatComp already only contains active riders
   let rows=[...flatComp];
-  if(allDocsStatusFilter!=='all')rows=rows.filter(r=>gst(r.expiry)===allDocsStatusFilter);
-  if(allDocsTypeFilter!=='all')rows=rows.filter(r=>r.doc===allDocsTypeFilter);
-  if(allDocsSearch)rows=rows.filter(r=>(r.name||'').toLowerCase().includes(allDocsSearch)||(r.id||'').includes(allDocsSearch));
+  if(allDocsSearch){
+    // Free search: ignore status/type filters, search across all records
+    rows=rows.filter(r=>(r.name||'').toLowerCase().includes(allDocsSearch)||(r.id||'').includes(allDocsSearch));
+  }else{
+    if(allDocsStatusFilter!=='all')rows=rows.filter(r=>gst(r.expiry)===allDocsStatusFilter);
+    if(allDocsTypeFilter!=='all')rows=rows.filter(r=>r.doc===allDocsTypeFilter);
+  }
   rows.sort((a,b)=>{
     if(allDocsSort==='expiry'||allDocsSort==='days')return allDocsDir==='asc'?a.expiry-b.expiry:b.expiry-a.expiry;
     const va=String(a[{id:'id',name:'name',doc:'doc'}[allDocsSort]||allDocsSort]||'');
@@ -756,10 +793,10 @@ function renderMissing(){
   if(!mis.length){tb.innerHTML=`<tr class="er"><td colspan="7">✅ No missing compliance records for active riders</td></tr>`;return}
   tb.innerHTML=mis.map(r=>{
     const id=String(r._id||fget(r,'Id')||'');
-    const name=String(fget(r,'Rider Name')||'');
-    const co=String(fget(r,'3PL Name')||'');
-    const st=fget(r,'Status')||'';
-    const ph=String(fget(r,'Phone Number')||'');
+    const name=String(fget(r,'Rider Name')||fget(r,'Name')||fget(r,'RIDER NAME')||'');
+    const co=String(fget(r,'3PL Name')||fget(r,'Company')||'');
+    const st=fget(r,'Status')||fget(r,'STATUS')||'';
+    const ph=String(fget(r,'Phone Number')||fget(r,'Phone')||'');
     const mon=r._latestMonth||'';
     const sc=stClass(st),sl=stLabel(st);
     const sN=name.replace(/'/g,"\\'").replace(/"/g,'&quot;');
