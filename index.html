@@ -7,9 +7,11 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
-:root{--dp-navy:#1E2D6B;--dp-cyan:#00AEEF;--dp-lime:#A8D400;--bg:#F4F6FB;--sf:#fff;--sf2:#EFF1F8;--sf3:#E3E7F2;--bd:#DDE2EF;--bd2:#C8CEDF;--tx:#1E2D6B;--tx2:#4A5680;--tx3:#8A93B0;--red:#D93025;--rbg:#FEF2F1;--rb:#FCCAC7;--ora:#C05621;--obg:#FFF5ED;--ob:#FDDCBA;--yc:#C89000;--ybg:#FFFBEB;--yb:#FDE68A;--grn:#1A7F4B;--gbg:#F0FDF4;--gb:#A7F3D0;--acc:#E85D04;--acbg:#FFF0E5;--acb:#FFD0A8;--blk:#4B0082;--blkbg:#F3EEFF;--blkb:#C4A0FF;--sh:0 1px 3px rgba(30,45,107,.08),0 1px 2px rgba(30,45,107,.05);--shm:0 4px 16px rgba(30,45,107,.12)}
+:root{--dp-navy:#0a1628;--dp-cyan:#00c2ff;--dp-lime:#00d26a;--bg:#060c18;--sf:rgba(255,255,255,0.09);--sf2:rgba(255,255,255,0.06);--sf3:rgba(255,255,255,0.12);--bd:rgba(255,255,255,0.16);--bd2:rgba(255,255,255,0.22);--tx:#e2e8f0;--tx2:#94a3b8;--tx3:#64748b;--red:#ff5252;--rbg:rgba(255,82,82,0.12);--rb:rgba(255,82,82,0.3);--ora:#ff8a3d;--obg:rgba(255,138,61,0.12);--ob:rgba(255,138,61,0.3);--yc:#ffb800;--ybg:rgba(255,184,0,0.12);--yb:rgba(255,184,0,0.3);--grn:#00d26a;--gbg:rgba(0,210,106,0.12);--gb:rgba(0,210,106,0.3);--acc:#ff8a3d;--acbg:rgba(255,138,61,0.12);--acb:rgba(255,138,61,0.3);--blk:#8b5cf6;--blkbg:rgba(139,92,246,0.12);--blkb:rgba(139,92,246,0.3);--sh:inset 0 1px 0 rgba(255,255,255,0.14),0 8px 32px rgba(0,0,0,0.35);--shm:inset 0 1px 0 rgba(255,255,255,0.18),0 12px 40px rgba(0,0,0,0.45)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--tx);font-family:'Sora',sans-serif;min-height:100vh}
+html,body{background:#060c18;background-image:radial-gradient(circle at 12% 8%, rgba(0,194,255,0.16), transparent 42%),radial-gradient(circle at 88% 15%, rgba(139,92,246,0.12), transparent 40%),radial-gradient(circle at 85% 92%, rgba(0,210,106,0.10), transparent 42%),radial-gradient(circle at 20% 90%, rgba(0,194,255,0.10), transparent 40%);background-attachment:fixed;color:var(--tx);font-family:'Sora',sans-serif;min-height:100vh}
+.mbar,.fcard,.vcard,.cpnl,.panel,.ph,.card{backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%)}
+.hdr{background:rgba(255,255,255,0.06)!important;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--bd)}
 .hdr{background:var(--dp-navy);padding:0 2rem;display:flex;align-items:stretch;justify-content:space-between;box-shadow:0 2px 12px rgba(30,45,107,.25);position:sticky;top:0;z-index:50;flex-wrap:wrap}
 .hl{display:flex;align-items:center}
 .brand{display:flex;align-items:center;gap:14px;padding:0.9rem 1.5rem 0.9rem 0;border-right:1px solid rgba(255,255,255,.15)}
@@ -92,7 +94,7 @@ tbody tr:hover td{background:var(--sf2)}
 .mono{font-family:'DM Mono',monospace}
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:7px;font-weight:500;white-space:nowrap}
 .p-ex{background:var(--rbg);color:var(--red);border:1px solid var(--rb)}
-.p-1m{background:#FFF1F0;color:#C0392B;border:1px solid #FCCAC7}
+.p-1m{background:rgba(255,82,82,0.12);color:#ff5252;border:1px solid rgba(255,82,82,0.3)}
 .p-3m{background:var(--obg);color:var(--ora);border:1px solid var(--ob)}
 .p-6m{background:var(--ybg);color:var(--yc);border:1px solid var(--yb)}
 .p-ok{background:var(--gbg);color:var(--grn);border:1px solid var(--gb)}
@@ -126,7 +128,7 @@ tbody tr:hover td{background:var(--sf2)}
 .c-red .ctag{background:var(--rbg);color:var(--red);border:1px solid var(--rb)}
 .c-ora .ctag{background:var(--obg);color:var(--ora);border:1px solid var(--ob)}
 .c-yel .ctag{background:var(--ybg);color:var(--yc);border:1px solid var(--yb)}
-.c-blu .ctag{background:#E0F7FF;color:#007BB5;border:1px solid #A0DCF5}
+.c-blu .ctag{background:rgba(0,194,255,0.12);color:#00c2ff;border:1px solid rgba(0,194,255,0.3)}
 .c-mis .ctag{background:var(--rbg);color:var(--red);border:1px solid var(--rb)}
 .c-inc .ctag{background:var(--ybg);color:var(--yc);border:1px solid var(--yb)}
 .cnum{font-size:32px;font-weight:700;letter-spacing:-2px;line-height:1;color:var(--cc,var(--dp-navy))}
@@ -179,7 +181,35 @@ function fmt(d){if(!d||isNaN(d))return'—';return d.toLocaleDateString('en-GB',
 function toInp(d){if(!d||isNaN(d))return'';return new Date(d).toISOString().split('T')[0]}
 function addM(d,n){const r=new Date(d);r.setMonth(r.getMonth()+n);return r}
 function dif(d){return Math.round((d-today)/86400000)}
-function pDate(v){if(!v)return null;const d=new Date(v);return isNaN(d)?null:d}
+// Retry helper: mobile connections drop mid-request often enough that a single
+// failed fetch shouldn't surface as an error. Retries once after a short pause
+// before giving up for real.
+async function fetchJSON(url,opts){
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      const r=await fetch(url,opts);
+      const j=await r.json();
+      return j;
+    }catch(e){
+      if(attempt===0){await new Promise(res=>setTimeout(res,1200));continue}
+      throw e;
+    }
+  }
+}
+
+function pDate(v){
+  if(!v)return null;
+  if(v instanceof Date)return isNaN(v)?null:v;
+  const s=String(v).trim();
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)){const d=new Date(s);return isNaN(d)?null:d}
+  const m=s.match(/^(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})$/);
+  if(m){
+    const day=+m[1],mo=+m[2],yr=+m[3];
+    if(mo>=1&&mo<=12&&day>=1&&day<=31){const d=new Date(Date.UTC(yr,mo-1,day));return isNaN(d)?null:d}
+    return null;
+  }
+  const d=new Date(s);return isNaN(d)?null:d
+}
 function gst(e){if(!e||isNaN(e))return null;if(e<=today)return'ex';if(e<=addM(today,1))return'1m';if(e<=addM(today,3))return'3m';if(e<=addM(today,6))return'6m';return'ok'}
 function setS(t,m){document.getElementById('sd').className='sd'+(t==='ok'?'':t==='load'?' loading':' error');document.getElementById('st').textContent=m}
 function toast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(type?' '+type:'');setTimeout(()=>t.classList.remove('show'),3500)}
@@ -195,7 +225,7 @@ const PDOT={ex:'#D93025','1m':'#C0392B','3m':'#C05621','6m':'#C89000',ok:'#1A7F4
 let fleetByMonth={},monthNames=[],allRiders=[],compRows=[],flatComp=[];
 let selMonth='',fleetFilter='all';
 let fSort='name',fDir='asc';
-let moRowIdx=null,addMoData=null,moDocCol=null;
+let moRowIdx=null,addMoData=null,moDocCol=null,moRiderName='';
 let stC_=null,cmpC_=null,donutC_=null,barC_=null;
 let allDocsStatusFilter='all',allDocsTypeFilter='all',allDocsSearch='';
 let allDocsSort='expiry',allDocsDir='asc';
@@ -266,6 +296,15 @@ function setDocTypeFilter(doc){
 
 function searchAllDocs(){
   allDocsSearch=document.getElementById('docSearch').value.toLowerCase().trim();
+  if(allDocsSearch){
+    // Free search overrides all filters — clear visual "active" state so it's obvious
+    document.querySelectorAll('.comp-cards-row .card').forEach(c=>c.classList.remove('active'));
+    document.querySelectorAll('[data-doc]').forEach(b=>b.classList.toggle('active',b.dataset.doc==='all'));
+    allDocsStatusFilter='all';
+    allDocsTypeFilter='all';
+    const b=document.getElementById('allDocBody');
+    if(b)b.classList.remove('collapsed');
+  }
   renderAllDocs();
 }
 
@@ -321,12 +360,59 @@ function openDocMo(ri,name,docCol){
   if(!URL_){toast('Connect Google Sheet first','err');return}
   moRowIdx=ri;
   moDocCol=docCol;
+  moRiderName=name;
   const rider=compRows.find(r=>r._rowIndex===ri);
   const ex=pDate(rider?rider[docCol]:null);
   const lbl=DS[DC.indexOf(docCol)]||docCol;
   document.getElementById('moTit').textContent='Edit '+lbl+' — '+name;
   document.getElementById('moGrid').innerHTML=`<div class="fg" style="grid-column:1/-1;"><label>${lbl} Expiry Date</label><input type="date" id="meDate" value="${ex?toInp(ex):''}"/></div>`;
   document.getElementById('editMo').classList.add('open');
+}
+
+function confirmDeleteRecord(){
+  if(!confirm(`Delete ${moRiderName}'s entire compliance record?\n\nThis permanently removes their row from the Compliance sheet. This cannot be undone.`))return;
+  deleteRecord();
+}
+
+async function deleteRecord(){
+  const btn=event.target;
+  const originalText=btn.textContent;
+  btn.textContent='Deleting…';
+  btn.disabled=true;
+  try{
+    const json=await fetchJSON(URL_,{method:'POST',body:JSON.stringify({action:'delete_compliance',rowIndex:moRowIdx})});
+    if(!json.success)throw new Error(json.error||'Delete failed');
+    toast('Record deleted ✓','ok');
+    closeMo();
+    setTimeout(loadData,600);
+  }catch(e){
+    toast('Delete failed: '+e.message,'err');
+    btn.textContent=originalText;
+    btn.disabled=false;
+  }
+}
+
+function confirmDeleteFleetRider(sheetName,riderId,name){
+  if(!sheetName||!riderId){toast('Missing sheet/ID info for this rider','err');return}
+  if(!confirm(`Delete ${name} entirely from the Fleet sheet (${sheetName})?\n\nThis permanently removes their row — ID, name, status, everything — from that month's Fleet tab. Use this for riders who left and have no compliance record. This cannot be undone.`))return;
+  deleteFleetRider(sheetName,riderId);
+}
+
+async function deleteFleetRider(sheetName,riderId){
+  const btn=event.target;
+  const originalText=btn.textContent;
+  btn.textContent='Deleting…';
+  btn.disabled=true;
+  try{
+    const json=await fetchJSON(URL_,{method:'POST',body:JSON.stringify({action:'delete_fleet_rider',sheetName,riderId})});
+    if(!json.success)throw new Error(json.error||'Delete failed');
+    toast('Rider deleted from Fleet ✓','ok');
+    setTimeout(loadData,600);
+  }catch(e){
+    toast('Delete failed: '+e.message,'err');
+    btn.textContent=originalText;
+    btn.disabled=false;
+  }
 }
 
 function openEditById(id,name){
@@ -344,8 +430,7 @@ async function saveMo(){
   btn.textContent='Saving…';
   btn.disabled=true;
   try{
-    const res=await fetch(URL_,{method:'POST',body:JSON.stringify({action:'edit',rowIndex:moRowIdx,column:moDocCol,value:document.getElementById('meDate').value})});
-    const json=await res.json();
+    const json=await fetchJSON(URL_,{method:'POST',body:JSON.stringify({action:'edit',rowIndex:moRowIdx,column:moDocCol,value:document.getElementById('meDate').value})});
     if(!json.success)throw new Error(json.error);
     toast('Date updated ✓','ok');
     closeMo();
@@ -384,8 +469,7 @@ async function saveAddMo(){
   btn.textContent='Saving…';
   btn.disabled=true;
   try{
-    const res=await fetch(URL_,{method:'POST',body:JSON.stringify({action:'add_compliance',row})});
-    const json=await res.json();
+    const json=await fetchJSON(URL_,{method:'POST',body:JSON.stringify({action:'add_compliance',row})});
     if(!json.success)throw new Error(json.error);
     toast('Added to compliance ✓','ok');
     closeAddMo();
@@ -414,10 +498,7 @@ async function saveAddMo(){
 <div class="brand-sub">Logistic Services</div>
 </div>
 </div>
-<nav class="tabs">
-<button class="tbtn active" onclick="switchTab('fleet')" id="tab-fleet">📊 Fleet Dashboard <span class="tc" id="tc-fleet">—</span></button>
-<button class="tbtn" onclick="switchTab('comp')" id="tab-comp">📋 Document Compliance <span class="tc" id="tc-comp">—</span></button>
-</nav>
+
 </div>
 <div class="hr">
 <div class="sb"><div class="sd loading" id="sd"></div><span id="st">Connecting…</span></div>
@@ -426,54 +507,7 @@ async function saveAddMo(){
 </div>
 </div>
 <div class="main">
-<div class="tab-panel active" id="panel-fleet">
-<div class="mbar">
-<label>📅 Month:</label>
-<div class="mbtns" id="mbtns"><span style="font-size:13px;color:var(--tx3);">Loading…</span></div>
-</div>
-<div class="fleet-top">
-<div class="fcard c-work" id="fc-wk" onclick="filterFleet('working')"><div class="fc-top"><span class="fc-ico">✅</span><span class="fc-pct" id="fp-wk">0%</span></div><div class="fc-num" id="fn-wk">—</div><div class="fc-lbl">Working</div></div>
-<div class="fcard c-vac" id="fc-vc" onclick="filterFleet('vacation')"><div class="fc-top"><span class="fc-ico">🏖️</span><span class="fc-pct" id="fp-vc">0%</span></div><div class="fc-num" id="fn-vc">—</div><div class="fc-lbl">Vacation</div></div>
-<div class="fcard c-acc" id="fc-ac" onclick="filterFleet('accident')"><div class="fc-top"><span class="fc-ico">🚨</span><span class="fc-pct" id="fp-ac">0%</span></div><div class="fc-num" id="fn-ac">—</div><div class="fc-lbl">Accident</div></div>
-<div class="fcard c-res" id="fc-rs" onclick="filterFleet('resigned')"><div class="fc-top"><span class="fc-ico">🚪</span><span class="fc-pct" id="fp-rs">0%</span></div><div class="fc-num" id="fn-rs">—</div><div class="fc-lbl">Resigned</div></div>
-<div class="fcard c-blk" id="fc-bk" onclick="filterFleet('blacklisted')"><div class="fc-top"><span class="fc-ico">⛔</span><span class="fc-pct" id="fp-bk">0%</span></div><div class="fc-num" id="fn-bk">—</div><div class="fc-lbl">Blacklisted</div></div>
-<div class="fcard c-oth" id="fc-ot" onclick="filterFleet('other')"><div class="fc-top"><span class="fc-ico">📋</span><span class="fc-pct" id="fp-ot">0%</span></div><div class="fc-num" id="fn-ot">—</div><div class="fc-lbl">Other</div></div>
-</div>
-<div class="veh-row">
-<div class="vcard"><div class="vc-top"><span class="vc-ico">🏍️</span><div class="vc-lbl">DP — Motorbikes</div></div><div class="vc-num" id="dp-bike">—</div><div class="vc-sub">DeliveryPoint riders</div></div>
-<div class="vcard"><div class="vc-top"><span class="vc-ico">🚗</span><div class="vc-lbl">DP — Cars</div></div><div class="vc-num" id="dp-car">—</div><div class="vc-sub">DeliveryPoint riders</div></div>
-<div class="vcard"><div class="vc-top"><span class="vc-ico">🏍️</span><div class="vc-lbl">Sevens — Motorbikes</div></div><div class="vc-num" id="sv-bike">—</div><div class="vc-sub">Sevens riders</div></div>
-<div class="vcard"><div class="vc-top"><span class="vc-ico">🚗</span><div class="vc-lbl">Sevens — Cars</div></div><div class="vc-num" id="sv-car">—</div><div class="vc-sub">Sevens riders</div></div>
-</div>
-<div class="chart-row">
-<div class="cpnl"><div class="ptit">Status breakdown & % — click to filter table</div><div class="ch"><canvas id="statusChart"></canvas></div></div>
-<div class="cpnl"><div class="ptit">DP vs Sevens split</div><div class="ch"><canvas id="companyChart"></canvas></div></div>
-</div>
-<div class="panel">
-<div class="ph">
-<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-<span class="ptitle2">Riders — <span id="fleetMonLbl" style="color:var(--dp-cyan)">—</span></span>
-<span class="bdg" id="fleetBdg" style="background:var(--sf2);color:var(--tx2);">—</span>
-<span id="fleetFilterLbl" style="font-size:11px;color:var(--tx3);"></span>
-</div>
-<button class="coll-btn" onclick="toggleColl('fleetTblBody','fleetColBtn')" id="fleetColBtn" title="Collapse/Expand">−</button>
-</div>
-<div id="fleetTblBody">
-<div style="overflow-x:auto;">
-<table>
-<thead><tr>
-<th class="srt" onclick="sortF('id')">ID <span class="si2"></span></th>
-<th class="srt" onclick="sortF('name')">Name <span class="si2"></span></th>
-<th>Company</th><th>Status</th><th>Phone</th><th>Designation</th><th>Vehicle</th>
-</tr></thead>
-<tbody id="ftb"><tr class="er"><td colspan="7">Loading…</td></tr></tbody>
-</table>
-</div>
-</div>
-</div>
-</div>
-
-<div class="tab-panel" id="panel-comp">
+<div class="tab-panel active" id="panel-comp">
 <div class="comp-cards-row">
 <div class="card c-red" id="cc-ex" onclick="filterAllDocs('ex')"><div class="ctop"><span class="cico">🔴</span><span class="ctag">Overdue</span></div><div class="cnum" id="cn-ex">—</div><div class="clbl">Expired docs</div></div>
 <div class="card c-ora" id="cc-1m" onclick="filterAllDocs('1m')"><div class="ctop"><span class="cico">🟠</span><span class="ctag">Critical</span></div><div class="cnum" id="cn-1m">—</div><div class="clbl">Expiring &lt; 1 month</div></div>
@@ -568,6 +602,9 @@ async function saveAddMo(){
 <div class="ms">Changes save directly to your Google Sheet</div>
 <div class="mg" id="moGrid"></div>
 <div class="mac"><button class="bts" onclick="closeMo()">Cancel</button><button class="btp" onclick="saveMo()">💾 Save to Sheet</button></div>
+<div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--bd);">
+  <button class="bts" style="color:var(--red);border-color:rgba(255,82,82,0.4);width:100%;" onclick="confirmDeleteRecord()">🗑️ Delete this rider's entire compliance record</button>
+</div>
 </div>
 </div>
 <div class="ov" id="addMo">
@@ -586,8 +623,7 @@ async function loadData(){
   setS('load','Fetching…');
   document.getElementById('si3').className='spin';
   try{
-    const res=await fetch(URL_+'?t='+Date.now());
-    const json=await res.json();
+    const json=await fetchJSON(URL_+'?t='+Date.now());
     if(!json.success)throw new Error(json.error);
     fleetByMonth=json.fleetByMonth||{};
     monthNames=json.monthNames||[];
@@ -596,18 +632,11 @@ async function loadData(){
     buildFlat();
     buildMonthBtns();
     if(!selMonth&&monthNames.length)selMonth=monthNames[0];
-    renderFleet();
-    if(document.getElementById('panel-comp').classList.contains('active')){
-      updateCompCards();
-      updateCompCharts();
-      renderAllDocs();
-    }else{
-      updateCompCards();
-    }
+    updateCompCards();
+    updateCompCharts();
+    renderAllDocs();
     renderMissing();
     renderIncomplete();
-    document.getElementById('tc-fleet').textContent=monthNames.length+' months';
-    document.getElementById('tc-comp').textContent=compRows.length+' riders';
     setS('ok',`${allRiders.length} total · ${new Date().toLocaleTimeString()}`);
   }catch(e){
     setS('error','Failed: '+e.message);
@@ -636,6 +665,7 @@ function buildFlat(){
 
 function buildMonthBtns(){
   const el=document.getElementById('mbtns');
+  if(!el)return;
   if(!monthNames.length){el.innerHTML='<span style="font-size:13px;color:var(--tx3);">No month sheets found</span>';return}
   el.innerHTML=monthNames.map(m=>`<button class="mbtn${m===selMonth?' active':''}" onclick="selMon('${m}')">${m.replace('_'," '")}</button>`).join('');
 }
@@ -769,7 +799,7 @@ function updateCompCharts(){
   // FILTER: flatComp already only contains active riders
   flatComp.forEach(r=>{const s=gst(r.expiry);if(s&&s!=='ok')c[s]++});
   const dd=[c.ex,c['1m'],c['3m'],c['6m']];
-  const dc=['#D93025','#E8614D','#C05621','#C89000'];
+  const dc=['#ff5252','#ff8a3d','#ffb800','#00c2ff'];
   const dl=['Expired','< 1 Month','< 3 Months','< 6 Months'];
   const d2={};
   DC.forEach(d=>{d2[d]={ex:0,'1m':0,'3m':0,'6m':0}});
@@ -780,8 +810,8 @@ function updateCompCharts(){
   if(barC_)barC_.destroy();
   barC_=new Chart(document.getElementById('docBar'),{
     type:'bar',
-    data:{labels:DS,datasets:[{label:'Expired',data:DC.map(d=>d2[d].ex),backgroundColor:'#D93025',borderRadius:4},{label:'< 1 Month',data:DC.map(d=>d2[d]['1m']),backgroundColor:'#E8614D',borderRadius:4},{label:'< 3 Months',data:DC.map(d=>d2[d]['3m']),backgroundColor:'#C05621',borderRadius:4},{label:'< 6 Months',data:DC.map(d=>d2[d]['6m']),backgroundColor:'#C89000',borderRadius:4}]},
-    options:{responsive:true,maintainAspectRatio:false,onClick:(e,els)=>{if(els.length){setDocTypeFilter(DC[els[0].index]);const b=document.getElementById('allDocBody');if(b&&b.classList.contains('coll-body'))toggleColl('allDocBody','allDocColBtn');setTimeout(()=>document.getElementById('allDocsAnchor')?.scrollIntoView({behavior:'smooth',block:'start'}),100)}},plugins:{legend:{display:true,labels:{color:'#4A5680',font:{size:11,family:'Sora'},boxWidth:10,boxHeight:10,borderRadius:3}}},scales:{x:{stacked:true,grid:{display:false},ticks:{color:'#8A93B0',font:{size:11}}},y:{stacked:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{color:'#8A93B0',font:{size:11}}}},barPercentage:.6}
+    data:{labels:DS,datasets:[{label:'Expired',data:DC.map(d=>d2[d].ex),backgroundColor:'#ff5252',borderRadius:4},{label:'< 1 Month',data:DC.map(d=>d2[d]['1m']),backgroundColor:'#ff8a3d',borderRadius:4},{label:'< 3 Months',data:DC.map(d=>d2[d]['3m']),backgroundColor:'#ffb800',borderRadius:4},{label:'< 6 Months',data:DC.map(d=>d2[d]['6m']),backgroundColor:'#00c2ff',borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,onClick:(e,els)=>{if(els.length){setDocTypeFilter(DC[els[0].index]);const b=document.getElementById('allDocBody');if(b&&b.classList.contains('coll-body'))toggleColl('allDocBody','allDocColBtn');setTimeout(()=>document.getElementById('allDocsAnchor')?.scrollIntoView({behavior:'smooth',block:'start'}),100)}},plugins:{legend:{display:true,labels:{color:'#94a3b8',font:{size:11,family:'Sora'},boxWidth:10,boxHeight:10,borderRadius:3}}},scales:{x:{stacked:true,grid:{display:false},ticks:{color:'#64748b',font:{size:11}}},y:{stacked:true,grid:{color:'rgba(255,255,255,.06)'},ticks:{color:'#64748b',font:{size:11}}}},barPercentage:.6}
   });
 }
 
@@ -800,7 +830,9 @@ function renderMissing(){
     const mon=r._latestMonth||'';
     const sc=stClass(st),sl=stLabel(st);
     const sN=name.replace(/'/g,"\\'").replace(/"/g,'&quot;');
-    return`<tr><td class="mono" style="color:var(--tx3);font-size:12px;">${id||'—'}</td><td style="font-weight:500;">${name||'—'}</td><td style="color:var(--tx2);">${co||'—'}</td><td>${sc?`<span class="pill ${sc}">${sl}</span>`:`<span style="font-size:12px;">${st||'—'}</span>`}</td><td class="mono" style="font-size:12px;">${ph||'—'}</td><td style="color:var(--tx2);font-size:12px;">${mon||'—'}</td><td><button class="btn-a" onclick="openAddMo('${id}','${sN}')">+ Add Docs</button></td></tr>`;
+    const sh=String(r._sheet||'').replace(/'/g,"\\'");
+    const idEsc=String(id||'').replace(/'/g,"\\'");
+    return`<tr><td class="mono" style="color:var(--tx3);font-size:12px;">${id||'—'}</td><td style="font-weight:500;">${name||'—'}</td><td style="color:var(--tx2);">${co||'—'}</td><td>${sc?`<span class="pill ${sc}">${sl}</span>`:`<span style="font-size:12px;">${st||'—'}</span>`}</td><td class="mono" style="font-size:12px;">${ph||'—'}</td><td style="color:var(--tx2);font-size:12px;">${mon||'—'}</td><td style="white-space:nowrap;"><button class="btn-a" onclick="openAddMo('${id}','${sN}')">+ Add Docs</button> <button class="btn-a" style="color:var(--red,#ff5252);border-color:rgba(255,82,82,0.4);" onclick="confirmDeleteFleetRider('${sh}','${idEsc}','${sN}')">🗑️ Delete</button></td></tr>`;
   }).join('');
 }
 
